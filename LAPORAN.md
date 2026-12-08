@@ -12,22 +12,24 @@ Program Studi S1 Rekayasa Perangkat Lunak
 
 ## Tujuan
 
-Menerapkan Multi Linked List (MLL) dalam C++ untuk menyimpan organisasi antarnegara dan daftar negara anggotanya. Kami menguji operasi tambah, hapus, cari, dan tampilkan pada list organisasi serta list anggota, termasuk saat list kosong atau tinggal satu elemen.
+Menerapkan Multi Linked List (MLL) dalam C++17 untuk memodelkan hierarki **Benua → Organisasi → Negara** tanpa duplikasi data negara. Negara disimpan satu kali pada benuanya sehingga negara yang belum bergabung ke organisasi mana pun tetap berdiri sebagai anggota benua. Sistem juga mendukung daftar **blacklist** organisasi, **poin kontribusi** negara, serta **sorting** peringkat negara ter-aktif.
 
 ## Studi kasus
 
-Sebuah organisasi antarnegara bisa mempunyai banyak negara anggota. Satu negara juga bisa tergabung dalam beberapa organisasi dengan tahun bergabung yang berbeda. Program membantu pengguna melihat organisasi yang tercatat, mencari sebuah negara dalam organisasi tertentu, dan memperbarui daftar anggota lewat menu terminal.
+Setiap benua memiliki daftar negara dan daftar organisasi yang berada di bawahnya. Sebuah organisasi dapat memiliki anggota aktif maupun negara yang masuk daftar blacklist dari benuanya maupun lintas benua. Data negara (`kodeNegara`, `namaNegara`, `poinKontribusi`) hanya ditulis satu kali sebagai node `ElmNegara`, sementara relasi organisasi cukup menyimpan pointer ke node negara tersebut beserta atribut keanggotaannya.
 
 | Elemen | Data yang disimpan | Aturan |
 | --- | --- | --- |
-| Organisasi (parent) | Kode organisasi, nama organisasi | Kode unik pada list utama. Organisasi dapat dibuat tanpa anggota. |
-| Keanggotaan negara (child) | Kode negara, nama negara, tahun bergabung | Kode negara unik dalam satu organisasi. Kode yang sama dapat digunakan pada organisasi lain. Tahun berupa bilangan bulat positif. |
+| Benua (parent utama) | Kode benua, nama benua | Kode benua unik. Memiliki list organisasi dan list negara. |
+| Negara (entitas unik per benua) | Kode negara, nama negara, poin kontribusi | Kode negara unik secara global (ditulis satu kali). Tetap berdiri sebagai anggota benua meski belum bergabung ke organisasi. Poin kontribusi ≥ 0. |
+| Organisasi (child benua) | Kode organisasi, nama organisasi | Kode organisasi unik pada benuanya. Pencarian mengikuti urutan `Benua -> Organisasi -> Negara`. |
+| Relasi organisasi–negara | Pointer `AdrNegara`, tahun bergabung, status blacklist, keterangan | Menghubungkan organisasi ke node negara tanpa menduplikasi data negara. Negara berstatus blacklist ditolak menjadi anggota aktif sampai blacklist dicabut. |
 
-Kode dibandingkan persis setelah spasi di tepi masukan dibuang. Data disimpan di memori selama program berjalan. Mode demo menyediakan **3 parent dan 15 child** (5 child per parent). Data demo adalah cuplikan historis untuk pengujian. Tahun bergabung menunjukkan tahun masuk pertama atau tahun pendirian untuk anggota pendiri.
+Kode dibandingkan persis setelah spasi di tepi masukan dibuang. Mode demo (`--demo`) memuat 5 benua (`ASIA`, `AMERIKA`, `EROPA`, `OSEANIA`, `GLOBAL`), 4 organisasi (`ASEAN`, `UE`, `PBB`, `OPEC`), 18 negara unik (termasuk negara mandiri tanpa organisasi seperti `TLS` dan `MCO`), serta contoh blacklist (`PRK` pada `PBB`).
 
 ## Diagram class proyek
 
-`Aplikasi` mengurus menu dan masukan. `SistemKeanggotaan` menerapkan aturan data serta menggunakan operasi MLL untuk penyimpanan. `Organisasi` dan `AnggotaNegara` adalah tipe data domain yang diimplementasikan sebagai `struct` C++.
+`Aplikasi` mengurus antarmuka menu terminal dengan loop boolean (`bool berjalan`) dan percabangan `switch-case`. `SistemKeanggotaan` menerapkan aturan validasi, pembersihan relasi lintas benua, serta manajemen memori RAII.
 
 ```mermaid
 classDiagram
@@ -41,15 +43,23 @@ classDiagram
     }
 
     class SistemKeanggotaan {
-        +tambahOrganisasi(info) bool
-        +hapusOrganisasi(kode) bool
-        +cariOrganisasi(kode, hasil) bool
-        +tampilkanOrganisasi()
-        +tambahAnggota(kodeOrganisasi, info) bool
-        +hapusAnggota(kodeOrganisasi, kodeNegara) bool
-        +cariAnggota(kodeOrganisasi, kodeNegara, hasil) bool
-        +tampilkanAnggota(kodeOrganisasi) bool
-        +tampilkanSemua()
+        +tambahBenua(info) bool
+        +hapusBenua(kodeBenua) bool
+        +cariBenua(kodeBenua, hasil) bool
+        +tambahNegara(kodeBenua, info) bool
+        +hapusNegara(kodeBenua, kodeNegara) bool
+        +ubahPoinKontribusi(kodeBenua, kodeNegara, poinBaru) bool
+        +tambahOrganisasi(kodeBenua, info) bool
+        +hapusOrganisasi(kodeBenua, kodeOrganisasi) bool
+        +tambahAnggota(kodeBenua, kodeOrg, kodeNegara, tahun) bool
+        +blacklistNegara(kodeBenua, kodeOrg, kodeNegara, ket) bool
+        +cabutBlacklist(kodeBenua, kodeOrg, kodeNegara) bool
+        +daftarNegaraTeraktif() vector~PeringkatNegara~
+    }
+
+    class Benua {
+        +string kodeBenua
+        +string namaBenua
     }
 
     class Organisasi {
@@ -57,141 +67,98 @@ classDiagram
         +string namaOrganisasi
     }
 
-    class AnggotaNegara {
+    class Negara {
         +string kodeNegara
         +string namaNegara
+        +int poinKontribusi
+    }
+
+    class InfoRelasi {
         +int tahunBergabung
+        +bool diblacklist
+        +string keterangan
     }
 
     Aplikasi *-- "1" SistemKeanggotaan : memiliki
-    SistemKeanggotaan --> "0..*" Organisasi : mengelola
-    Organisasi "1" -- "0..*" AnggotaNegara : keanggotaan
+    SistemKeanggotaan --> "0..*" Benua : mengelola
+    Benua "1" *-- "0..*" Organisasi : menaungi
+    Benua "1" *-- "0..*" Negara : beranggotakan
+    Organisasi "1" -- "0..*" InfoRelasi : relasi
+    InfoRelasi --> "1" Negara : menunjuk
 ```
 
 ## Diagram ADT Multi Linked List
 
-Rancangan memakai dua tingkat Singly Linked List (SLL). `ListOrganisasi.first` menunjuk parent pertama. Setiap `ElmOrganisasi` memiliki `ListAnggota` sendiri. `InfoOrganisasi` dan `InfoAnggota` adalah nama tipe yang dipakai ADT untuk data `Organisasi` dan `AnggotaNegara`.
+Rancangan menggunakan MLL berbasis Singly Linked List dengan pemisahan node master `ElmNegara` dan node relasi `ElmRelasi`:
 
 ```mermaid
 classDiagram
     direction TB
 
+    class ListBenua {
+        first : AdrBenua
+    }
+    class ElmBenua {
+        info : InfoBenua
+        next : AdrBenua
+        organisasi : ListOrganisasi
+        negara : ListNegara
+    }
     class ListOrganisasi {
         first : AdrOrganisasi
     }
     class ElmOrganisasi {
         info : InfoOrganisasi
         next : AdrOrganisasi
-        anggota : ListAnggota
+        relasi : ListRelasi
     }
-    class ListAnggota {
-        first : AdrAnggota
+    class ListNegara {
+        first : AdrNegara
     }
-    class ElmAnggota {
-        info : InfoAnggota
-        next : AdrAnggota
+    class ElmNegara {
+        info : InfoNegara
+        next : AdrNegara
+    }
+    class ListRelasi {
+        first : AdrRelasi
+    }
+    class ElmRelasi {
+        negara : AdrNegara
+        info : InfoRelasi
+        next : AdrRelasi
     }
 
+    ListBenua --> "0..1" ElmBenua : first
+    ElmBenua --> "0..1" ElmBenua : next
+    ElmBenua *-- "1" ListOrganisasi : organisasi
+    ElmBenua *-- "1" ListNegara : negara
     ListOrganisasi --> "0..1" ElmOrganisasi : first
     ElmOrganisasi --> "0..1" ElmOrganisasi : next
-    ElmOrganisasi *-- "1" ListAnggota : anggota
-    ListAnggota --> "0..1" ElmAnggota : first
-    ElmAnggota --> "0..1" ElmAnggota : next
+    ElmOrganisasi *-- "1" ListRelasi : relasi
+    ListNegara --> "0..1" ElmNegara : first
+    ElmNegara --> "0..1" ElmNegara : next
+    ListRelasi --> "0..1" ElmRelasi : first
+    ElmRelasi --> "0..1" ElmRelasi : next
+    ElmRelasi --> "1" ElmNegara : negara
 ```
-
-`AdrOrganisasi` menunjuk ke `ElmOrganisasi` dan `AdrAnggota` menunjuk ke `ElmAnggota`. Pada C++, `NIL` ditulis sebagai `nullptr`. Saat list kosong, `first` bernilai `NIL`. Pada node terakhir, `next` bernilai `NIL`.
-
-### Struktur pointer pada data demo
-
-![Diagram MLL dengan tiga node organisasi, lima node anggota per organisasi, dan NIL di akhir setiap list](assets/diagram-mll-demo.svg)
-
-`FIRST` adalah `ListOrganisasi.first`. Panah biru menghubungkan node organisasi melalui `next`. Panah jingga turun dari `anggota.first` ke anggota pertama, lalu mengikuti `next` pada list anggota. Garis miring pada kotak pointer berarti `NIL`.
 
 ## Implementasi C++
 
 | Bagian | Kode lengkap |
 | --- | --- |
-| Tipe data dan deklarasi primitif | [mll.hpp](include/mll.hpp) |
-| Operasi linked list dan dealokasi | [mll.cpp](src/mll.cpp) |
-| Aturan penambahan, pencarian, penghapusan, dan kepemilikan data | [sistem_keanggotaan.hpp](include/sistem_keanggotaan.hpp), [sistem_keanggotaan.cpp](src/sistem_keanggotaan.cpp) |
-| Program utama, menu, validasi masukan, dan data demo | [main.cpp](src/main.cpp), [aplikasi.hpp](include/aplikasi.hpp), [aplikasi.cpp](src/aplikasi.cpp) |
-| Pengujian operasi | [uji_mll.cpp](tests/uji_mll.cpp) |
-
-| Operasi brief | Implementasi | Menu |
-| --- | --- | --- |
-| Buat dan tambah parent | `createParent`, `insertParent` | 1 |
-| Hapus parent | `deleteParent`, `destroyParent` | 2 |
-| Cari dan cetak parent | `findParent`, `printParent` | 3, 4 |
-| Buat dan tambah child ke parent tertentu | `createChild`, `insertChild` | 5 |
-| Hapus child dari parent tertentu | `deleteChild` | 6 |
-| Cari dan cetak child berdasarkan parent | `findChild`, `printChild` | 7, 8 |
-| Cetak seluruh struktur | `printAll` | 9 |
-
-Fungsi `createParent` dan `createChild` mengalokasikan node dengan `next = NIL`. Penyambungan dilakukan pada fungsi `insert`. Jika list kosong, `first` menunjuk node baru. Jika list berisi data, fungsi berjalan sampai node terakhir, lalu menyambungkan `next` node tersebut ke node baru.
-
-Penghapusan diawali dengan mencari node berdasarkan kode sambil menyimpan alamat node sebelumnya. Jika node berada di awal list, `first` dipindahkan ke node berikutnya. Jika node berada di tengah atau di akhir, `next` node sebelumnya diarahkan ke penerus node yang dihapus. Setelah dilepas, `next` node yang dihapus diatur ke `NIL` dan alamatnya dikembalikan untuk didealokasi. Penghapusan parent membebaskan semua node dalam child list miliknya sebelum parent dibebaskan.
-
-Pada list anak, `insertChild` dan `deleteChild` langsung mengubah `parent.anggota.first` bila posisi awal berubah. Pola ini mengadaptasi model *list of lists* pada materi MLL. Contoh di slide memakai list lokal `L3` pada beberapa prosedur. Dalam implementasi ini, perubahan dilakukan pada list milik parent agar pointer kepala yang baru langsung tersimpan.
-
-## Hasil pengujian
-
-Program dikompilasi di Windows dengan GCC 14.2.0 (MinGW) dan CMake 3.31.5 dalam mode C++17. Kompilasi berhasil dengan peringatan `-Wall -Wextra -Wpedantic` diperlakukan sebagai error. Cara mengulang build dan pengujian ada di [README](README.md).
-
-Keluaran `uji_mll.exe` yang diperoleh melalui CTest:
-
-```text
-LULUS: operasi parent dan urutan traversal
-LULUS: operasi child dan kasus batas
-LULUS: pemisahan keanggotaan dan cetak seluruh struktur
-```
-
-| Skenario yang dijalankan | Hasil |
-| --- | --- |
-| Cari, hapus, dan tampilkan pada list parent kosong | Pencarian dan penghapusan menyatakan data tidak ada. Tampilan memberi pesan daftar kosong. |
-| Tambah dan cari beberapa parent, lalu tampilkan | Data ditemukan dan parent tercetak sesuai urutan penambahan. Kode parent duplikat ditolak. |
-| Hapus parent di tengah, akhir, awal, dan saat tersisa satu node | Node yang tersisa dapat ditemukan. Setelah node terakhir dihapus, list kembali kosong. |
-| Tambah, cari, hapus, dan cetak child pada parent tertentu | Child ditemukan dengan tahun yang tepat. Data duplikat dan tahun nol ditolak. List anak tetap tersambung ketika node tengah, akhir, atau awal dilepas. |
-| Hapus satu-satunya child atau cari child yang sudah dihapus | Daftar kembali kosong. Child yang sudah dihapus tidak ditemukan. |
-| Masukkan negara yang sama pada dua organisasi dengan tahun berbeda | Dua catatan dapat dicetak. Setelah satu catatan atau parent-nya dihapus, keanggotaan pada parent yang lain tetap dapat ditemukan. |
-| Jalankan pilihan menu 0–9 dengan alur tambah, cari, tampilkan, dan hapus | Semua pilihan menghasilkan pesan yang diharapkan. Teks pada prompt angka, pilihan di luar menu, dan masukan kosong ditangani. Program juga selesai saat input terputus. |
-| Jalankan mode demo lalu pilih 9 | Tampil tiga organisasi, masing-masing diikuti tepat lima anggota. |
-
-Keluaran mode demo setelah memilih menu 9:
-
-```text
-Pilihan: [ASEAN] Perhimpunan Bangsa-Bangsa Asia Tenggara
-  - [IDN] Indonesia | Tahun bergabung: 1967
-  - [MYS] Malaysia | Tahun bergabung: 1967
-  - [PHL] Filipina | Tahun bergabung: 1967
-  - [SGP] Singapura | Tahun bergabung: 1967
-  - [THA] Thailand | Tahun bergabung: 1967
-[PBB] Perserikatan Bangsa-Bangsa
-  - [IDN] Indonesia | Tahun bergabung: 1950
-  - [MYS] Malaysia | Tahun bergabung: 1957
-  - [JPN] Jepang | Tahun bergabung: 1956
-  - [CAN] Kanada | Tahun bergabung: 1945
-  - [AUS] Australia | Tahun bergabung: 1945
-[OPEC] Organisasi Negara-Negara Pengekspor Minyak
-  - [IRN] Iran | Tahun bergabung: 1960
-  - [IRQ] Irak | Tahun bergabung: 1960
-  - [KWT] Kuwait | Tahun bergabung: 1960
-  - [SAU] Arab Saudi | Tahun bergabung: 1960
-  - [VEN] Venezuela | Tahun bergabung: 1960
-```
+| Tipe data dan deklarasi primitif MLL | [mll.hpp](include/mll.hpp) |
+| Operasi linked list, relasi pointer, selection sort, dan dealokasi | [mll.cpp](src/mll.cpp) |
+| Aturan bisnis benua, negara unik, organisasi, relasi, dan blacklist | [sistem_keanggotaan.hpp](include/sistem_keanggotaan.hpp), [sistem_keanggotaan.cpp](src/sistem_keanggotaan.cpp) |
+| Program utama, loop boolean switch-case, validasi masukan, dan data demo | [main.cpp](src/main.cpp), [aplikasi.hpp](include/aplikasi.hpp), [aplikasi.cpp](src/aplikasi.cpp) |
+| Pengujian unit MLL & kasus batas | [uji_mll.cpp](tests/uji_mll.cpp) |
 
 ## Analisis
 
-Hasil traversal mengikuti urutan penambahan karena node baru disambungkan di akhir list. Pencarian berjalan berurutan dari `first` sampai kode cocok atau pointer mencapai `NIL`. Untuk membaca seluruh struktur, `printAll` menelusuri setiap organisasi lalu menelusuri list anggotanya.
+1. **Efisiensi pencarian (`Benua -> Organisasi -> Negara`)**: Pencarian tidak memindai satu list organisasi datar secara global, melainkan mempersempit ruang pencarian ke `ElmBenua` terlebih dahulu (`O(B)`), lalu `ElmOrganisasi` di benua tersebut (`O(O)`), dan terakhir `ElmRelasi` (`O(R)`).
+2. **Penghapusan redundansi negara**: Karena `ElmRelasi` hanya menyimpan pointer `AdrNegara` ke node `ElmNegara` di benua asalnya, nama negara dan poin kontribusi hanya disimpan sekali. Pembaruan poin kontribusi pada node negara otomatis terbaca di seluruh organisasi yang terhubung.
+3. **Keamanan memori**: Saat sebuah `ElmNegara` atau `ElmBenua` dihapus, `hapusRelasiKeNegara` membersihkan semua `ElmRelasi` yang menunjuk ke negara tersebut di seluruh benua dan organisasi sebelum dealokasi, mencegah *dangling pointer*.
+4. **Pengurutan negara ter-aktif**: `urutkanNegaraTeraktif` mengumpulkan seluruh negara di semua benua lalu mengurutkannya menggunakan *Selection Sort* secara menurun berdasarkan `poinKontribusi` (kompleksitas `O(N^2)` dengan `N` total negara).
 
-Jika **P** adalah jumlah organisasi, **C** jumlah anak pada satu organisasi dan **T** jumlah anak pada seluruh organisasi, penambahan dan pencarian parent membutuhkan waktu terburuk **O(P)**. Operasi child dari menu membutuhkan **O(P + C)** karena program mencari organisasinya lebih dulu. Penghapusan parent juga **O(P + C)** karena program membersihkan semua child milik parent yang dihapus. Pencetakan seluruh struktur membutuhkan **O(P + T)**.
+## Status Build
 
-Kasus penghapusan kepala memperlihatkan mengapa pointer `first` perlu diperbarui pada list aslinya. Jika list hanya punya satu node, nilai `next` node tersebut sudah `NIL`, sehingga memindahkan `first` ke `next` otomatis membuat list kosong. Dua catatan Indonesia dengan tahun berbeda memperlihatkan bahwa setiap organisasi memiliki list anak yang independen.
-
-## Kesimpulan
-
-MLL dapat merepresentasikan daftar organisasi dengan jumlah anggota yang dapat berbeda pada tiap organisasi. Operasi wajib berjalan pada data kosong, satu elemen, dan banyak elemen. Program dapat menampilkan seluruh struktur serta memperbarui keanggotaan sebuah negara secara terpisah pada setiap organisasi.
-
-## Referensi
-- [ASEAN — The Founding of ASEAN](https://asean.org/the-founding-of-asean/).
-- [United Nations — Growth in United Nations membership](https://www.un.org/en/about-us/growth-in-un-membership). Tahun 1957 untuk Malaysia mengikuti penerimaan Federasi Malaya.
-- [OPEC — Lima negara pendiri OPEC pada 1960](https://www.opec.org/pr-detail/18-14-sep-2024.html).
+Pada revisi ini, seluruh target (`keanggotaan`, `kenegaraan.exe`, dan `uji_mll.exe`) berhasil dikompilasi dengan CMake dan MinGW GCC (`-Wall -Wextra -Wpedantic -Werror`) tanpa peringatan maupun error. Pengujian eksekusi [uji_mll.exe](tests/uji_mll.cpp) perlu dijalankan pada perangkat yang mengizinkan eksekusi berkas `.exe` hasil kompilasi lokal.

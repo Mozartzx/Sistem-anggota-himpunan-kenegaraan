@@ -1,12 +1,12 @@
 # Sistem Anggota Himpunan Kenegaraan
 
-Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ ini mencatat organisasi antarnegara dan negara anggotanya dengan **Multi Linked List**. Setiap node organisasi mempunyai linked list anggota sendiri.
+Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ ini mencatat **Benua**, **Organisasi** antarnegara, dan **Negara** menggunakan **Multi Linked List (MLL)** dengan relasi pointer agar data negara cukup ditulis satu kali tanpa redundansi. Negara yang belum bergabung ke organisasi mana pun tetap dapat berdiri sebagai anggota benuanya.
 
-| Keterangan | Data |
-| --- | --- |
-| Kelompok | Gw EsEr |
-| Ketua | Fanan Agfian Mozart |
-| Anggota | Raihan Yassar Tsaqib |
+| Keterangan | Data                 |
+| ---------- | -------------------- |
+| Kelompok   | Gw EsEr              |
+| Ketua      | Fanan Agfian Mozart  |
+| Anggota    | Raihan Yassar Tsaqib |
 
 [Laporan tugas besar](LAPORAN.md) berisi tujuan, studi kasus, diagram class dan ADT, rujukan kode, hasil pengujian, analisis, serta kesimpulan.
 
@@ -14,7 +14,7 @@ Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ ini 
 
 1. Buka [SistemAnggotaHimpunanKenegaraan.cbp](SistemAnggotaHimpunanKenegaraan.cbp) lewat **File → Open**.
 2. Pilih target **Debug**, lalu tekan **F9** (**Build and Run**).
-3. Ketik **9** untuk menampilkan data demo dan **0** untuk keluar.
+3. Ketik **20** untuk melihat seluruh struktur demo, **21** untuk peringkat negara ter-aktif, dan **0** untuk keluar.
 
 Target **Release** memulai program dengan daftar kosong. File proyek memakai **GNU GCC Compiler** (MinGW) dan C++17.
 
@@ -29,13 +29,16 @@ cmake --build build
 .\build\kenegaraan.exe --demo
 ```
 
-Pilih **9** untuk melihat ketiga organisasi dan kelima contoh anggota di tiap organisasi. Jalankan `.\build\kenegaraan.exe` tanpa argumen untuk mulai dengan daftar kosong. Kode organisasi dan negara peka huruf besar/kecil. Pakai `ASEAN`, `PBB`, atau `OPEC` untuk mencari organisasi demo. Perubahan data berlaku selama program berjalan.
+Pilih **20** untuk melihat seluruh struktur (`Benua -> Organisasi -> Negara`) beserta negara mandiri dan daftar blacklist, atau **21** untuk menampilkan peringkat negara ter-aktif berdasarkan poin kontribusi. Jalankan `.\build\kenegaraan.exe` tanpa argumen untuk mulai dengan daftar kosong. Kode bersifat peka huruf besar/kecil (misalnya benua `ASIA`, `AMERIKA`, `EROPA`, `OSEANIA`, `GLOBAL`; organisasi `ASEAN`, `UE`, `PBB`, `OPEC`; negara `IDN`, `TLS`, `PRK`).
 
 | Menu | Operasi |
 | --- | --- |
-| 1–4 | Tambah, hapus, cari, dan tampilkan organisasi |
-| 5–8 | Tambah, hapus, cari, dan tampilkan anggota pada organisasi tertentu |
-| 9 | Tampilkan semua organisasi beserta anggotanya |
+| 1–4 | Tambah, hapus, cari, dan tampilkan **benua** |
+| 5–9 | Tambah, hapus, cari, tampilkan **negara** di benua, serta ubah poin kontribusi |
+| 10–13 | Tambah, hapus, cari, dan tampilkan **organisasi** dalam benua |
+| 14–19 | Tambah, hapus, cari, tampilkan anggota, serta **blacklist / cabut blacklist** negara pada organisasi |
+| 20 | Tampilkan seluruh struktur (`Benua -> Organisasi -> Negara`) |
+| 21 | Tampilkan daftar negara ter-aktif (diurutkan dari poin kontribusi tertinggi) |
 | 0 | Keluar |
 
 ## Menjalankan pengujian

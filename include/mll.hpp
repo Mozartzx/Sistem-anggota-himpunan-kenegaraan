@@ -1,60 +1,120 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 using namespace std;
+
+struct Benua {
+    string kodeBenua;
+    string namaBenua;
+};
 
 struct Organisasi {
     string kodeOrganisasi;
     string namaOrganisasi;
 };
 
-struct AnggotaNegara {
+struct Negara {
     string kodeNegara;
     string namaNegara;
-    int tahunBergabung;
+    int poinKontribusi = 0;
 };
 
+struct InfoRelasi {
+    int tahunBergabung = 0;
+    bool diblacklist = false;
+    string keterangan;
+};
+
+using InfoBenua = Benua;
 using InfoOrganisasi = Organisasi;
-using InfoAnggota = AnggotaNegara;
+using InfoNegara = Negara;
 
+struct ElmBenua;
 struct ElmOrganisasi;
-struct ElmAnggota;
+struct ElmNegara;
+struct ElmRelasi;
 
+using AdrBenua = ElmBenua*;
 using AdrOrganisasi = ElmOrganisasi*;
-using AdrAnggota = ElmAnggota*;
+using AdrNegara = ElmNegara*;
+using AdrRelasi = ElmRelasi*;
 
-struct ListAnggota {
-    AdrAnggota first = nullptr;
+struct ListNegara {
+    AdrNegara first = nullptr;
 };
 
-struct ElmOrganisasi {
-    InfoOrganisasi info;
-    AdrOrganisasi next = nullptr;
-    ListAnggota anggota;
-};
-
-struct ElmAnggota {
-    InfoAnggota info;
-    AdrAnggota next = nullptr;
+struct ListRelasi {
+    AdrRelasi first = nullptr;
 };
 
 struct ListOrganisasi {
     AdrOrganisasi first = nullptr;
 };
 
-AdrOrganisasi createParent(const InfoOrganisasi& info);
-void insertParent(ListOrganisasi& list, AdrOrganisasi parent);
-AdrOrganisasi deleteParent(ListOrganisasi& list, const string& kode);
-AdrOrganisasi findParent(const ListOrganisasi& list, const string& kode);
-void printParent(const ListOrganisasi& list);
+struct ListBenua {
+    AdrBenua first = nullptr;
+};
 
-AdrAnggota createChild(const InfoAnggota& info);
-void insertChild(ElmOrganisasi& parent, AdrAnggota child);
-AdrAnggota deleteChild(ElmOrganisasi& parent, const string& kode);
-AdrAnggota findChild(const ElmOrganisasi& parent, const string& kode);
-void printChild(const ElmOrganisasi& parent);
+struct ElmNegara {
+    InfoNegara info;
+    AdrNegara next = nullptr;
+};
 
-void printAll(const ListOrganisasi& list);
+struct ElmRelasi {
+    AdrNegara negara = nullptr;
+    InfoRelasi info;
+    AdrRelasi next = nullptr;
+};
 
-void destroyParent(AdrOrganisasi parent) noexcept;
+struct ElmOrganisasi {
+    InfoOrganisasi info;
+    AdrOrganisasi next = nullptr;
+    ListRelasi relasi;
+};
+
+struct ElmBenua {
+    InfoBenua info;
+    AdrBenua next = nullptr;
+    ListOrganisasi organisasi;
+    ListNegara negara;
+};
+
+struct PeringkatNegara {
+    InfoNegara negara;
+    InfoBenua benua;
+};
+
+AdrBenua createBenua(const InfoBenua& info);
+void insertBenua(ListBenua& list, AdrBenua benua);
+AdrBenua deleteBenua(ListBenua& list, const string& kodeBenua);
+AdrBenua findBenua(const ListBenua& list, const string& kodeBenua);
+void printBenua(const ListBenua& list);
+void destroyBenua(AdrBenua benua) noexcept;
+
+AdrNegara createNegara(const InfoNegara& info);
+void insertNegara(ElmBenua& benua, AdrNegara negara);
+AdrNegara deleteNegara(ElmBenua& benua, const string& kodeNegara);
+AdrNegara findNegara(const ElmBenua& benua, const string& kodeNegara);
+AdrNegara findNegaraGlobal(const ListBenua& list, const string& kodeNegara,
+                           AdrBenua* asalBenua = nullptr);
+void printNegara(const ElmBenua& benua);
+
+AdrOrganisasi createOrganisasi(const InfoOrganisasi& info);
+void insertOrganisasi(ElmBenua& benua, AdrOrganisasi org);
+AdrOrganisasi deleteOrganisasi(ElmBenua& benua, const string& kodeOrganisasi);
+AdrOrganisasi findOrganisasi(const ElmBenua& benua, const string& kodeOrganisasi);
+void printOrganisasi(const ElmBenua& benua);
+void destroyOrganisasi(AdrOrganisasi org) noexcept;
+
+AdrRelasi createRelasi(AdrNegara negara, const InfoRelasi& info);
+void insertRelasi(ElmOrganisasi& org, AdrRelasi relasi);
+AdrRelasi deleteRelasi(ElmOrganisasi& org, const string& kodeNegara);
+AdrRelasi findRelasi(const ElmOrganisasi& org, const string& kodeNegara);
+void hapusRelasiKeNegara(ListBenua& list, AdrNegara target) noexcept;
+void printRelasi(const ElmOrganisasi& org);
+
+void printAll(const ListBenua& list);
+vector<PeringkatNegara> urutkanNegaraTeraktif(const ListBenua& list);
+void printNegaraTeraktif(const ListBenua& list);

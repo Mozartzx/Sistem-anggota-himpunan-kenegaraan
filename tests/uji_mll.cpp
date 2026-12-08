@@ -12,101 +12,178 @@ void pastikan(bool kondisi, const char* pesan) {
     }
 }
 
-void ujiParent(ostringstream& output) {
+void ujiBenuaDanOrganisasi(ostringstream& output) {
     SistemKeanggotaan sistem;
-    Organisasi hasil;
+    Benua hasilBenua;
+    Organisasi hasilOrg;
 
-    pastikan(!sistem.cariOrganisasi("A", hasil), "Pencarian pada list parent kosong");
-    pastikan(!sistem.hapusOrganisasi("A"), "Penghapusan pada list parent kosong");
-    sistem.tampilkanOrganisasi();
-    pastikan(output.str() == "Belum ada organisasi.\n", "Cetak list parent kosong");
+    pastikan(!sistem.cariBenua("ASIA", hasilBenua),
+             "Pencarian benua pada list kosong");
+    pastikan(!sistem.hapusBenua("ASIA"), "Penghapusan benua pada list kosong");
+    sistem.tampilkanBenua();
+    pastikan(output.str() == "Belum ada benua.\n", "Cetak list benua kosong");
 
-    pastikan(!sistem.tambahOrganisasi({"", "Organisasi A"}), "Tolak kode parent kosong");
-    pastikan(sistem.tambahOrganisasi({"A", "Organisasi A"}), "Tambah parent pertama");
-    pastikan(sistem.cariOrganisasi("A", hasil) && hasil.namaOrganisasi == "Organisasi A",
-             "Temukan parent pertama");
-    pastikan(!sistem.tambahOrganisasi({"A", "Nama lain"}), "Tolak kode parent duplikat");
-    pastikan(sistem.tambahOrganisasi({"B", "Organisasi B"}), "Tambah parent kedua");
-    pastikan(sistem.tambahOrganisasi({"C", "Organisasi C"}), "Tambah parent ketiga");
-    pastikan(sistem.tambahOrganisasi({"D", "Organisasi D"}), "Tambah parent keempat");
-    pastikan(!sistem.cariOrganisasi("Z", hasil), "Parent yang tidak ada tidak ditemukan");
+    pastikan(!sistem.tambahBenua({"", "Asia"}), "Tolak kode benua kosong");
+    pastikan(sistem.tambahBenua({"ASIA", "Asia"}), "Tambah benua pertama");
+    pastikan(!sistem.tambahBenua({"ASIA", "Duplikat"}),
+             "Tolak kode benua duplikat");
+    pastikan(sistem.tambahBenua({"EROPA", "Eropa"}), "Tambah benua kedua");
+    pastikan(sistem.tambahBenua({"GLOBAL", "Lintas Benua"}),
+             "Tambah benua ketiga");
+
+    pastikan(sistem.cariBenua("ASIA", hasilBenua) &&
+                 hasilBenua.namaBenua == "Asia",
+             "Temukan benua Asia");
 
     output.str("");
-    sistem.tampilkanOrganisasi();
-    pastikan(output.str() == "[A] Organisasi A\n[B] Organisasi B\n[C] Organisasi C\n[D] Organisasi D\n",
-             "Traversal parent sesuai urutan penambahan");
-
-    pastikan(sistem.hapusOrganisasi("B"), "Hapus parent tengah");
-    pastikan(!sistem.cariOrganisasi("B", hasil), "Parent tengah sudah lepas");
-    pastikan(sistem.hapusOrganisasi("D"), "Hapus parent ekor");
-    pastikan(sistem.hapusOrganisasi("A"), "Hapus parent kepala");
-    pastikan(sistem.cariOrganisasi("C", hasil), "Parent sisa tetap terhubung");
-    pastikan(sistem.hapusOrganisasi("C"), "Hapus satu-satunya parent tersisa");
-
-    output.str("");
-    sistem.tampilkanSemua();
-    pastikan(output.str() == "Belum ada organisasi.\n", "List utama kembali kosong");
-}
-
-void ujiChild(ostringstream& output) {
-    SistemKeanggotaan sistem;
-    AnggotaNegara hasil{};
-
-    pastikan(sistem.tambahOrganisasi({"A", "Organisasi A"}), "Siapkan parent A");
-    pastikan(!sistem.tambahAnggota("Z", {"X", "Negara X", 2000}), "Tolak parent yang tidak ada");
-    pastikan(!sistem.tampilkanAnggota("Z"), "Cetak child parent yang tidak ada");
-    pastikan(!sistem.tambahAnggota("A", {"X", "Negara X", 0}), "Tolak tahun nol");
-    pastikan(!sistem.hapusAnggota("A", "X"), "Hapus pada list anak kosong");
-    pastikan(!sistem.cariAnggota("A", "X", hasil), "Cari pada list anak kosong");
-    pastikan(sistem.tampilkanAnggota("A") && output.str() == "  Belum ada anggota.\n",
-             "Cetak list anak kosong");
-
-    pastikan(sistem.tambahAnggota("A", {"X", "Negara X", 2000}), "Tambah anak pertama");
-    pastikan(!sistem.tambahAnggota("A", {"X", "Nama lain", 2001}), "Tolak anak duplikat");
-    pastikan(sistem.tambahAnggota("A", {"Y", "Negara Y", 2002}), "Tambah anak kedua");
-    pastikan(sistem.tambahAnggota("A", {"Z", "Negara Z", 2003}), "Tambah anak ketiga");
-    pastikan(sistem.tambahAnggota("A", {"W", "Negara W", 2004}), "Tambah anak keempat");
-    pastikan(sistem.cariAnggota("A", "X", hasil) && hasil.tahunBergabung == 2000,
-             "Pencarian anak mengembalikan data yang tepat");
-
-    pastikan(sistem.hapusAnggota("A", "Y"), "Hapus anak tengah");
-    pastikan(sistem.hapusAnggota("A", "W"), "Hapus anak ekor");
-    pastikan(sistem.hapusAnggota("A", "X"), "Hapus anak kepala");
-    pastikan(!sistem.cariAnggota("A", "X", hasil), "Anak yang dihapus tidak ditemukan");
-    pastikan(!sistem.hapusAnggota("A", "X"), "Hapus anak yang sudah tidak ada");
-    pastikan(sistem.cariAnggota("A", "Z", hasil), "Anak tersisa tetap terhubung");
-    pastikan(sistem.hapusAnggota("A", "Z"), "Hapus satu-satunya anak tersisa");
-
-    output.str("");
-    pastikan(sistem.tampilkanAnggota("A") && output.str() == "  Belum ada anggota.\n",
-             "List anak kembali kosong");
-}
-
-void ujiHubungan(ostringstream& output) {
-    SistemKeanggotaan sistem;
-    AnggotaNegara hasil{};
-
-    pastikan(sistem.tambahOrganisasi({"A", "Organisasi A"}), "Siapkan parent A");
-    pastikan(sistem.tambahOrganisasi({"B", "Organisasi B"}), "Siapkan parent B");
-    pastikan(sistem.tambahAnggota("A", {"X", "Negara X", 2000}), "Negara X masuk A");
-    pastikan(sistem.tambahAnggota("A", {"Y", "Negara Y", 2001}), "Negara Y masuk A");
-    pastikan(sistem.tambahAnggota("B", {"X", "Negara X", 2002}), "Negara X juga boleh masuk B");
-
-    sistem.tampilkanSemua();
+    sistem.tampilkanBenua();
     pastikan(output.str() ==
-                 "[A] Organisasi A\n"
-                 "  - [X] Negara X | Tahun bergabung: 2000\n"
-                 "  - [Y] Negara Y | Tahun bergabung: 2001\n"
-                 "[B] Organisasi B\n"
-                 "  - [X] Negara X | Tahun bergabung: 2002\n",
-             "Cetak seluruh struktur mengelompokkan child dengan benar");
+                 "[ASIA] Asia\n[EROPA] Eropa\n[GLOBAL] Lintas Benua\n",
+             "Traversal benua sesuai urutan penambahan");
 
-    pastikan(sistem.hapusAnggota("A", "X"), "Hapus X dari A");
-    pastikan(sistem.cariAnggota("B", "X", hasil) && hasil.tahunBergabung == 2002,
-             "X tetap ada di B sesudah keluar dari A");
-    pastikan(sistem.hapusOrganisasi("A"), "Hapus parent yang masih memiliki anak");
-    pastikan(!sistem.cariAnggota("A", "Y", hasil), "Daftar anak A sudah tidak dapat diakses");
-    pastikan(sistem.cariAnggota("B", "X", hasil), "B beserta anggotanya tetap utuh");
+    pastikan(!sistem.tambahOrganisasi("TIDAK_ADA", {"ORG", "Org"}),
+             "Tolak organisasi di benua yang tidak ada");
+    pastikan(sistem.tambahOrganisasi("ASIA", {"ORG1", "Org 1"}),
+             "Tambah organisasi pertama");
+    pastikan(!sistem.tambahOrganisasi("ASIA", {"ORG1", "Duplikat"}),
+             "Tolak kode organisasi duplikat di benua yang sama");
+    pastikan(sistem.tambahOrganisasi("ASIA", {"ORG2", "Org 2"}),
+             "Tambah organisasi kedua");
+    pastikan(sistem.tambahOrganisasi("ASIA", {"ORG3", "Org 3"}),
+             "Tambah organisasi ketiga");
+
+    pastikan(sistem.cariOrganisasi("ASIA", "ORG2", hasilOrg) &&
+                 hasilOrg.namaOrganisasi == "Org 2",
+             "Cari organisasi mengikuti benua -> organisasi");
+    pastikan(sistem.hapusOrganisasi("ASIA", "ORG2"), "Hapus organisasi tengah");
+    pastikan(!sistem.cariOrganisasi("ASIA", "ORG2", hasilOrg),
+             "Organisasi yang dihapus tidak ditemukan");
+    pastikan(sistem.hapusOrganisasi("ASIA", "ORG1"), "Hapus organisasi kepala");
+    pastikan(sistem.hapusOrganisasi("ASIA", "ORG3"), "Hapus organisasi tersisa");
+
+    pastikan(sistem.hapusBenua("EROPA"), "Hapus benua tengah");
+    pastikan(sistem.hapusBenua("ASIA"), "Hapus benua kepala");
+    pastikan(sistem.hapusBenua("GLOBAL"), "Hapus benua tersisa");
+
+    output.str("");
+    sistem.tampilkanSemua();
+    pastikan(output.str() == "Belum ada benua.\n", "List benua kembali kosong");
+}
+
+void ujiNegaraDanRelasi(ostringstream& output) {
+    SistemKeanggotaan sistem;
+    Negara hasilNegara{};
+    Benua asalBenua{};
+    InfoRelasi hasilRelasi{};
+
+    pastikan(sistem.tambahBenua({"ASIA", "Asia"}), "Siapkan benua Asia");
+    pastikan(sistem.tambahBenua({"GLOBAL", "Lintas Benua"}),
+             "Siapkan benua Global");
+
+    pastikan(!sistem.tambahNegara("ASIA", {"IDN", "Indonesia", -1}),
+             "Tolak poin kontribusi negatif");
+    pastikan(sistem.tambahNegara("ASIA", {"IDN", "Indonesia", 80}),
+             "Tambah negara Indonesia satu kali");
+    pastikan(!sistem.tambahNegara("GLOBAL", {"IDN", "Indonesia Duplikat", 50}),
+             "Tolak penulisan negara duplikat meski di benua lain");
+    pastikan(sistem.tambahNegara("ASIA", {"TLS", "Timor-Leste", 40}),
+             "Negara tanpa organisasi tetap berdiri sebagai anggota benua");
+
+    pastikan(sistem.cariNegara("ASIA", "TLS", hasilNegara) &&
+                 hasilNegara.namaNegara == "Timor-Leste",
+             "Negara mandiri ditemukan di benuanya");
+
+    pastikan(sistem.tambahOrganisasi("ASIA", {"ASEAN", "ASEAN"}),
+             "Tambah ASEAN di Asia");
+    pastikan(sistem.tambahOrganisasi("GLOBAL", {"PBB", "PBB"}),
+             "Tambah PBB di Global");
+
+    pastikan(!sistem.tambahAnggota("ASIA", "ASEAN", "IDN", 0),
+             "Tolak tahun bergabung nol");
+    pastikan(!sistem.tambahAnggota("ASIA", "ASEAN", "XXX", 1967),
+             "Tolak negara yang belum terdaftar di benua mana pun");
+    pastikan(sistem.tambahAnggota("ASIA", "ASEAN", "IDN", 1967),
+             "Tambahkan IDN ke ASEAN lewat relasi");
+    pastikan(!sistem.tambahAnggota("ASIA", "ASEAN", "IDN", 1967),
+             "Tolak duplikasi anggota di organisasi yang sama");
+    pastikan(sistem.tambahAnggota("GLOBAL", "PBB", "IDN", 1950),
+             "Hubungkan node IDN yang sama ke PBB tanpa duplikasi data negara");
+
+    pastikan(sistem.ubahPoinKontribusi("ASIA", "IDN", 95),
+             "Perbarui poin kontribusi pada satu node negara");
+    pastikan(sistem.cariAnggota("GLOBAL", "PBB", "IDN", hasilNegara,
+                                hasilRelasi) &&
+                 hasilNegara.poinKontribusi == 95 &&
+                 hasilRelasi.tahunBergabung == 1950,
+             "Perubahan poin otomatis terlihat lewat relasi organisasi lain");
+
+    pastikan(sistem.cariNegaraGlobal("IDN", hasilNegara, asalBenua) &&
+                 asalBenua.kodeBenua == "ASIA",
+             "Pencarian global menemukan asal benua");
+
+    output.str("");
+    pastikan(sistem.tampilkanAnggota("ASIA", "ASEAN"),
+             "Tampilkan anggota ASEAN");
+
+    pastikan(sistem.hapusNegara("ASIA", "IDN"),
+             "Hapus negara juga membersihkan seluruh relasinya");
+    pastikan(!sistem.cariAnggota("GLOBAL", "PBB", "IDN", hasilNegara,
+                                 hasilRelasi),
+             "Relasi di PBB ikut terhapus saat negara dihapus");
+    pastikan(sistem.cariNegara("ASIA", "TLS", hasilNegara),
+             "Negara lain di benua tetap utuh");
+
+    pastikan(sistem.tambahNegara("ASIA", {"SGP", "Singapura", 70}),
+             "Tambah Singapura untuk uji hapus benua lintas relasi");
+    pastikan(sistem.tambahAnggota("GLOBAL", "PBB", "SGP", 1965),
+             "Hubungkan SGP dari Asia ke PBB di Global");
+    pastikan(sistem.hapusBenua("ASIA"),
+             "Hapus benua Asia membersihkan relasi dari benua lain");
+    pastikan(!sistem.cariAnggota("GLOBAL", "PBB", "SGP", hasilNegara,
+                                 hasilRelasi),
+             "Relasi di PBB ke negara dari benua terhapus ikut dibersihkan");
+}
+
+void ujiBlacklistDanSorting() {
+    SistemKeanggotaan sistem;
+    Negara hasilNegara{};
+    InfoRelasi hasilRelasi{};
+
+    pastikan(sistem.tambahBenua({"ASIA", "Asia"}), "Siapkan benua Asia");
+    pastikan(sistem.tambahOrganisasi("ASIA", {"ORG", "Organisasi Uji"}),
+             "Siapkan organisasi uji");
+    pastikan(sistem.tambahNegara("ASIA", {"A", "Negara A", 50}), "Tambah A");
+    pastikan(sistem.tambahNegara("ASIA", {"B", "Negara B", 90}), "Tambah B");
+    pastikan(sistem.tambahNegara("ASIA", {"C", "Negara C", 70}), "Tambah C");
+
+    pastikan(sistem.tambahAnggota("ASIA", "ORG", "A", 2000),
+             "A masuk sebagai anggota aktif");
+    pastikan(sistem.blacklistNegara("ASIA", "ORG", "A", "Pelanggaran aturan"),
+             "Blacklist anggota aktif A");
+    pastikan(!sistem.blacklistNegara("ASIA", "ORG", "A", "Duplikat"),
+             "Tolak blacklist ganda");
+    pastikan(!sistem.tambahAnggota("ASIA", "ORG", "A", 2024),
+             "Negara yang diblacklist tidak bisa langsung jadi anggota");
+    pastikan(!sistem.hapusAnggota("ASIA", "ORG", "A"),
+             "Hapus anggota tidak menghapus status blacklist");
+    pastikan(sistem.cariAnggota("ASIA", "ORG", "A", hasilNegara, hasilRelasi) &&
+                 hasilRelasi.diblacklist &&
+                 hasilRelasi.keterangan == "Pelanggaran aturan",
+             "Status blacklist dan keterangan tersimpan");
+
+    pastikan(sistem.blacklistNegara("ASIA", "ORG", "C", "Sanksi langsung"),
+             "Blacklist negara yang belum menjadi anggota");
+    pastikan(sistem.cabutBlacklist("ASIA", "ORG", "A"),
+             "Cabut blacklist negara A");
+    pastikan(sistem.tambahAnggota("ASIA", "ORG", "A", 2025),
+             "Setelah blacklist dicabut, A bisa bergabung kembali");
+
+    const vector<PeringkatNegara> peringkat = sistem.daftarNegaraTeraktif();
+    pastikan(peringkat.size() == 3, "Jumlah peringkat sesuai jumlah negara");
+    pastikan(peringkat[0].negara.kodeNegara == "B" &&
+                 peringkat[1].negara.kodeNegara == "C" &&
+                 peringkat[2].negara.kodeNegara == "A",
+             "Sorting negara ter-aktif mengurutkan poin kontribusi descending");
 }
 
 }
@@ -116,11 +193,11 @@ int main() {
     streambuf* bufferAsli = cout.rdbuf(output.rdbuf());
 
     try {
-        ujiParent(output);
+        ujiBenuaDanOrganisasi(output);
         output.str("");
-        ujiChild(output);
+        ujiNegaraDanRelasi(output);
         output.str("");
-        ujiHubungan(output);
+        ujiBlacklistDanSorting();
     } catch (const exception& error) {
         cout.rdbuf(bufferAsli);
         cout << "GAGAL: " << error.what() << '\n';
@@ -128,7 +205,7 @@ int main() {
     }
 
     cout.rdbuf(bufferAsli);
-    cout << "LULUS: operasi parent dan urutan traversal\n";
-    cout << "LULUS: operasi child dan kasus batas\n";
-    cout << "LULUS: pemisahan keanggotaan dan cetak seluruh struktur\n";
+    cout << "LULUS: operasi benua dan organisasi\n";
+    cout << "LULUS: keunikan negara dan relasi lintas organisasi\n";
+    cout << "LULUS: blacklist negara dan sorting negara ter-aktif\n";
 }

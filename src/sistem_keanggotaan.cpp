@@ -1,101 +1,323 @@
 #include "sistem_keanggotaan.hpp"
 
 SistemKeanggotaan::~SistemKeanggotaan() {
-    while (organisasi.first != nullptr) {
-        AdrOrganisasi parent = deleteParent(
-            organisasi, organisasi.first->info.kodeOrganisasi);
-        destroyParent(parent);
+    while (benuaList.first != nullptr) {
+        AdrBenua b = deleteBenua(benuaList, benuaList.first->info.kodeBenua);
+        destroyBenua(b);
     }
 }
 
-bool SistemKeanggotaan::tambahOrganisasi(const Organisasi& info) {
-    if (info.kodeOrganisasi.empty() || info.namaOrganisasi.empty() ||
-        findParent(organisasi, info.kodeOrganisasi) != nullptr) {
+AdrNegara SistemKeanggotaan::cariNodeNegaraUntukRelasi(
+    const ElmBenua& benuaUtama, const string& kodeNegara) const {
+    if (AdrNegara lokal = findNegara(benuaUtama, kodeNegara); lokal != nullptr) {
+        return lokal;
+    }
+    return findNegaraGlobal(benuaList, kodeNegara);
+}
+
+bool SistemKeanggotaan::tambahBenua(const Benua& info) {
+    if (info.kodeBenua.empty() || info.namaBenua.empty() ||
+        findBenua(benuaList, info.kodeBenua) != nullptr) {
         return false;
     }
-
-    AdrOrganisasi parent = createParent(info);
-    insertParent(organisasi, parent);
+    insertBenua(benuaList, createBenua(info));
     return true;
 }
 
-bool SistemKeanggotaan::hapusOrganisasi(const string& kode) {
-    AdrOrganisasi parent = deleteParent(organisasi, kode);
-    if (parent == nullptr) {
+bool SistemKeanggotaan::hapusBenua(const string& kodeBenua) {
+    AdrBenua b = deleteBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
         return false;
     }
-
-    destroyParent(parent);
+    for (AdrNegara n = b->negara.first; n != nullptr; n = n->next) {
+        hapusRelasiKeNegara(benuaList, n);
+    }
+    destroyBenua(b);
     return true;
 }
 
-bool SistemKeanggotaan::cariOrganisasi(const string& kode, Organisasi& hasil) const {
-    const ElmOrganisasi* parent = findParent(organisasi, kode);
-    if (parent == nullptr) {
+bool SistemKeanggotaan::cariBenua(const string& kodeBenua, Benua& hasil) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
         return false;
     }
-    hasil = parent->info;
+    hasil = b->info;
     return true;
 }
 
-void SistemKeanggotaan::tampilkanOrganisasi() const {
-    printParent(organisasi);
+void SistemKeanggotaan::tampilkanBenua() const {
+    printBenua(benuaList);
 }
 
-bool SistemKeanggotaan::tambahAnggota(const string& kodeOrganisasi,
-                                    const AnggotaNegara& info) {
-    AdrOrganisasi parent = findParent(organisasi, kodeOrganisasi);
-    if (parent == nullptr || info.kodeNegara.empty() || info.namaNegara.empty() ||
-        info.tahunBergabung <= 0 || findChild(*parent, info.kodeNegara) != nullptr) {
+bool SistemKeanggotaan::tambahNegara(const string& kodeBenua, const Negara& info) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr || info.kodeNegara.empty() || info.namaNegara.empty() ||
+        info.poinKontribusi < 0 ||
+        findNegaraGlobal(benuaList, info.kodeNegara) != nullptr) {
         return false;
     }
-
-    AdrAnggota child = createChild(info);
-    insertChild(*parent, child);
+    insertNegara(*b, createNegara(info));
     return true;
 }
 
-bool SistemKeanggotaan::hapusAnggota(const string& kodeOrganisasi,
-                                   const string& kodeNegara) {
-    AdrOrganisasi parent = findParent(organisasi, kodeOrganisasi);
-    if (parent == nullptr) {
+bool SistemKeanggotaan::hapusNegara(const string& kodeBenua,
+                                    const string& kodeNegara) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
         return false;
     }
-
-    AdrAnggota child = deleteChild(*parent, kodeNegara);
-    if (child == nullptr) {
+    AdrNegara n = deleteNegara(*b, kodeNegara);
+    if (n == nullptr) {
         return false;
     }
-    delete child;
+    hapusRelasiKeNegara(benuaList, n);
+    delete n;
     return true;
 }
 
-bool SistemKeanggotaan::cariAnggota(const string& kodeOrganisasi,
-                                  const string& kodeNegara,
-                                  AnggotaNegara& hasil) const {
-    const ElmOrganisasi* parent = findParent(organisasi, kodeOrganisasi);
-    if (parent == nullptr) {
+bool SistemKeanggotaan::cariNegara(const string& kodeBenua,
+                                   const string& kodeNegara,
+                                   Negara& hasil) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
         return false;
     }
-
-    const ElmAnggota* child = findChild(*parent, kodeNegara);
-    if (child == nullptr) {
+    const ElmNegara* n = findNegara(*b, kodeNegara);
+    if (n == nullptr) {
         return false;
     }
-    hasil = child->info;
+    hasil = n->info;
     return true;
 }
 
-bool SistemKeanggotaan::tampilkanAnggota(const string& kodeOrganisasi) const {
-    const ElmOrganisasi* parent = findParent(organisasi, kodeOrganisasi);
-    if (parent == nullptr) {
+bool SistemKeanggotaan::cariNegaraGlobal(const string& kodeNegara, Negara& hasil,
+                                         Benua& asalBenua) const {
+    AdrBenua benuaPtr = nullptr;
+    const ElmNegara* n = findNegaraGlobal(benuaList, kodeNegara, &benuaPtr);
+    if (n == nullptr || benuaPtr == nullptr) {
+        return false;
+    }
+    hasil = n->info;
+    asalBenua = benuaPtr->info;
+    return true;
+}
+
+bool SistemKeanggotaan::tampilkanNegara(const string& kodeBenua) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    printNegara(*b);
+    return true;
+}
+
+bool SistemKeanggotaan::ubahPoinKontribusi(const string& kodeBenua,
+                                           const string& kodeNegara,
+                                           int poinBaru) {
+    if (poinBaru < 0) {
+        return false;
+    }
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    AdrNegara n = findNegara(*b, kodeNegara);
+    if (n == nullptr) {
+        return false;
+    }
+    n->info.poinKontribusi = poinBaru;
+    return true;
+}
+
+bool SistemKeanggotaan::tambahOrganisasi(const string& kodeBenua,
+                                         const Organisasi& info) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr || info.kodeOrganisasi.empty() ||
+        info.namaOrganisasi.empty() ||
+        findOrganisasi(*b, info.kodeOrganisasi) != nullptr) {
+        return false;
+    }
+    insertOrganisasi(*b, createOrganisasi(info));
+    return true;
+}
+
+bool SistemKeanggotaan::hapusOrganisasi(const string& kodeBenua,
+                                        const string& kodeOrganisasi) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    AdrOrganisasi o = deleteOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    destroyOrganisasi(o);
+    return true;
+}
+
+bool SistemKeanggotaan::cariOrganisasi(const string& kodeBenua,
+                                       const string& kodeOrganisasi,
+                                       Organisasi& hasil) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    const ElmOrganisasi* o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    hasil = o->info;
+    return true;
+}
+
+bool SistemKeanggotaan::tampilkanOrganisasi(const string& kodeBenua) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    printOrganisasi(*b);
+    return true;
+}
+
+bool SistemKeanggotaan::tambahAnggota(const string& kodeBenua,
+                                      const string& kodeOrganisasi,
+                                      const string& kodeNegara,
+                                      int tahunBergabung) {
+    if (tahunBergabung <= 0) {
+        return false;
+    }
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    AdrOrganisasi o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    AdrNegara n = cariNodeNegaraUntukRelasi(*b, kodeNegara);
+    if (n == nullptr || findRelasi(*o, kodeNegara) != nullptr) {
+        return false;
+    }
+    insertRelasi(*o, createRelasi(n, {tahunBergabung, false, ""}));
+    return true;
+}
+
+bool SistemKeanggotaan::hapusAnggota(const string& kodeBenua,
+                                     const string& kodeOrganisasi,
+                                     const string& kodeNegara) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    AdrOrganisasi o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    AdrRelasi r = findRelasi(*o, kodeNegara);
+    if (r == nullptr || r->info.diblacklist) {
+        return false;
+    }
+    deleteRelasi(*o, kodeNegara);
+    delete r;
+    return true;
+}
+
+bool SistemKeanggotaan::cariAnggota(const string& kodeBenua,
+                                    const string& kodeOrganisasi,
+                                    const string& kodeNegara,
+                                    Negara& hasilNegara,
+                                    InfoRelasi& hasilRelasi) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    const ElmOrganisasi* o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    const ElmRelasi* r = findRelasi(*o, kodeNegara);
+    if (r == nullptr || r->negara == nullptr) {
+        return false;
+    }
+    hasilNegara = r->negara->info;
+    hasilRelasi = r->info;
+    return true;
+}
+
+bool SistemKeanggotaan::tampilkanAnggota(const string& kodeBenua,
+                                          const string& kodeOrganisasi) const {
+    const ElmBenua* b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    const ElmOrganisasi* o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    printRelasi(*o);
+    return true;
+}
+
+bool SistemKeanggotaan::blacklistNegara(const string& kodeBenua,
+                                        const string& kodeOrganisasi,
+                                        const string& kodeNegara,
+                                        const string& keterangan) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    AdrOrganisasi o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    AdrNegara n = cariNodeNegaraUntukRelasi(*b, kodeNegara);
+    if (n == nullptr) {
         return false;
     }
 
-    printChild(*parent);
+    AdrRelasi r = findRelasi(*o, kodeNegara);
+    if (r != nullptr) {
+        if (r->info.diblacklist) {
+            return false;
+        }
+        r->info.diblacklist = true;
+        r->info.tahunBergabung = 0;
+        r->info.keterangan = keterangan;
+        return true;
+    }
+
+    insertRelasi(*o, createRelasi(n, {0, true, keterangan}));
+    return true;
+}
+
+bool SistemKeanggotaan::cabutBlacklist(const string& kodeBenua,
+                                       const string& kodeOrganisasi,
+                                       const string& kodeNegara) {
+    AdrBenua b = findBenua(benuaList, kodeBenua);
+    if (b == nullptr) {
+        return false;
+    }
+    AdrOrganisasi o = findOrganisasi(*b, kodeOrganisasi);
+    if (o == nullptr) {
+        return false;
+    }
+    AdrRelasi r = findRelasi(*o, kodeNegara);
+    if (r == nullptr || !r->info.diblacklist) {
+        return false;
+    }
+    deleteRelasi(*o, kodeNegara);
+    delete r;
     return true;
 }
 
 void SistemKeanggotaan::tampilkanSemua() const {
-    printAll(organisasi);
+    printAll(benuaList);
+}
+
+vector<PeringkatNegara> SistemKeanggotaan::daftarNegaraTeraktif() const {
+    return urutkanNegaraTeraktif(benuaList);
+}
+
+void SistemKeanggotaan::tampilkanNegaraTeraktif() const {
+    printNegaraTeraktif(benuaList);
 }
