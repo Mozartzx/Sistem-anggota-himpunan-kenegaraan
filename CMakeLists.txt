@@ -6,12 +6,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(keanggotaan
-    src/mll.cpp
-    src/sistem_keanggotaan.cpp
+    benua.cpp
+    negara.cpp
+    organisasi.cpp
+    keanggotaan.cpp
 )
-target_include_directories(keanggotaan PUBLIC include)
+target_include_directories(keanggotaan PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 
-add_executable(kenegaraan src/main.cpp src/aplikasi.cpp)
+add_executable(kenegaraan main.cpp)
 target_link_libraries(kenegaraan PRIVATE keanggotaan)
 
 include(CTest)

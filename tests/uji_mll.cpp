@@ -1,8 +1,15 @@
-#include "sistem_keanggotaan.hpp"
+#include "sistem_keanggotaan.h"
 
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+
+using std::cout;
+using std::exception;
+using std::ostringstream;
+using std::runtime_error;
+using std::streambuf;
+using std::vector;
 
 namespace {
 

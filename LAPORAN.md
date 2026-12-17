@@ -29,18 +29,11 @@ Kode dibandingkan persis setelah spasi di tepi masukan dibuang. Mode demo (`--de
 
 ## Diagram class proyek
 
-`Aplikasi` mengurus antarmuka menu terminal dengan loop boolean (`bool berjalan`) dan percabangan `switch-case`. `SistemKeanggotaan` menerapkan aturan validasi, pembersihan relasi lintas benua, serta manajemen memori RAII.
+`main.cpp` mengurus antarmuka menu terminal dengan loop boolean (`bool berjalan`) dan percabangan `switch-case`. `SistemKeanggotaan` memiliki semua node MLL dan membebaskannya ketika program berakhir.
 
 ```mermaid
 classDiagram
     direction TB
-
-    class Aplikasi {
-        +jalankan(in, demo)
-        -tampilkanMenu()
-        -prosesPilihan(pilihan, in) bool
-        -isiDataContoh()
-    }
 
     class SistemKeanggotaan {
         +tambahBenua(info) bool
@@ -79,7 +72,6 @@ classDiagram
         +string keterangan
     }
 
-    Aplikasi *-- "1" SistemKeanggotaan : memiliki
     SistemKeanggotaan --> "0..*" Benua : mengelola
     Benua "1" *-- "0..*" Organisasi : menaungi
     Benua "1" *-- "0..*" Negara : beranggotakan
@@ -99,7 +91,7 @@ classDiagram
         first : AdrBenua
     }
     class ElmBenua {
-        info : InfoBenua
+        info : Benua
         next : AdrBenua
         organisasi : ListOrganisasi
         negara : ListNegara
@@ -108,7 +100,7 @@ classDiagram
         first : AdrOrganisasi
     }
     class ElmOrganisasi {
-        info : InfoOrganisasi
+        info : Organisasi
         next : AdrOrganisasi
         relasi : ListRelasi
     }
@@ -116,7 +108,7 @@ classDiagram
         first : AdrNegara
     }
     class ElmNegara {
-        info : InfoNegara
+        info : Negara
         next : AdrNegara
     }
     class ListRelasi {
@@ -146,10 +138,12 @@ classDiagram
 
 | Bagian | Kode lengkap |
 | --- | --- |
-| Tipe data dan deklarasi primitif MLL | [mll.hpp](include/mll.hpp) |
-| Operasi linked list, relasi pointer, selection sort, dan dealokasi | [mll.cpp](src/mll.cpp) |
-| Aturan bisnis benua, negara unik, organisasi, relasi, dan blacklist | [sistem_keanggotaan.hpp](include/sistem_keanggotaan.hpp), [sistem_keanggotaan.cpp](src/sistem_keanggotaan.cpp) |
-| Program utama, loop boolean switch-case, validasi masukan, dan data demo | [main.cpp](src/main.cpp), [aplikasi.hpp](include/aplikasi.hpp), [aplikasi.cpp](src/aplikasi.cpp) |
+| Tipe data, node, list, dan deklarasi operasi MLL | [sistem_keanggotaan.h](sistem_keanggotaan.h) |
+| Operasi benua dan tampilan seluruh struktur | [benua.cpp](benua.cpp) |
+| Operasi negara, poin kontribusi, dan selection sort | [negara.cpp](negara.cpp) |
+| Operasi organisasi dan pembebasan daftar relasi | [organisasi.cpp](organisasi.cpp) |
+| Keanggotaan, relasi pointer, dan blacklist | [keanggotaan.cpp](keanggotaan.cpp) |
+| Program utama, loop boolean switch-case, validasi masukan, dan data demo | [main.cpp](main.cpp) |
 | Pengujian unit MLL & kasus batas | [uji_mll.cpp](tests/uji_mll.cpp) |
 
 ## Analisis
@@ -157,8 +151,8 @@ classDiagram
 1. **Efisiensi pencarian (`Benua -> Organisasi -> Negara`)**: Pencarian tidak memindai satu list organisasi datar secara global, melainkan mempersempit ruang pencarian ke `ElmBenua` terlebih dahulu (`O(B)`), lalu `ElmOrganisasi` di benua tersebut (`O(O)`), dan terakhir `ElmRelasi` (`O(R)`).
 2. **Penghapusan redundansi negara**: Karena `ElmRelasi` hanya menyimpan pointer `AdrNegara` ke node `ElmNegara` di benua asalnya, nama negara dan poin kontribusi hanya disimpan sekali. Pembaruan poin kontribusi pada node negara otomatis terbaca di seluruh organisasi yang terhubung.
 3. **Keamanan memori**: Saat sebuah `ElmNegara` atau `ElmBenua` dihapus, `hapusRelasiKeNegara` membersihkan semua `ElmRelasi` yang menunjuk ke negara tersebut di seluruh benua dan organisasi sebelum dealokasi, mencegah *dangling pointer*.
-4. **Pengurutan negara ter-aktif**: `urutkanNegaraTeraktif` mengumpulkan seluruh negara di semua benua lalu mengurutkannya menggunakan *Selection Sort* secara menurun berdasarkan `poinKontribusi` (kompleksitas `O(N^2)` dengan `N` total negara).
+4. **Pengurutan negara ter-aktif**. `daftarNegaraTeraktif` mengumpulkan seluruh negara di semua benua lalu mengurutkannya menggunakan *Selection Sort* secara menurun berdasarkan `poinKontribusi` (kompleksitas `O(N^2)` dengan `N` total negara).
 
 ## Status Build
 
-Pada revisi ini, seluruh target (`keanggotaan`, `kenegaraan.exe`, dan `uji_mll.exe`) berhasil dikompilasi dengan CMake dan MinGW GCC (`-Wall -Wextra -Wpedantic -Werror`) tanpa peringatan maupun error. Pengujian eksekusi [uji_mll.exe](tests/uji_mll.cpp) perlu dijalankan pada perangkat yang mengizinkan eksekusi berkas `.exe` hasil kompilasi lokal.
+Pengujian operasi MLL dijalankan melalui CTest. Langkah build dan pengujian tersedia di [README.md](README.md).

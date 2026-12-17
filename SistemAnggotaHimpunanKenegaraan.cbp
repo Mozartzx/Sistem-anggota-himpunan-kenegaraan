@@ -32,18 +32,16 @@
             <Add option="-Wextra" />
             <Add option="-Wpedantic" />
             <Add option="-std=c++17" />
-            <Add directory="include" />
         </Compiler>
         <Linker>
             <Add option="-static" />
         </Linker>
-        <Unit filename="include/aplikasi.hpp" />
-        <Unit filename="include/mll.hpp" />
-        <Unit filename="include/sistem_keanggotaan.hpp" />
-        <Unit filename="src/aplikasi.cpp" />
-        <Unit filename="src/main.cpp" />
-        <Unit filename="src/mll.cpp" />
-        <Unit filename="src/sistem_keanggotaan.cpp" />
+        <Unit filename="main.cpp" />
+        <Unit filename="benua.cpp" />
+        <Unit filename="negara.cpp" />
+        <Unit filename="organisasi.cpp" />
+        <Unit filename="keanggotaan.cpp" />
+        <Unit filename="sistem_keanggotaan.h" />
         <Extensions />
     </Project>
 </CodeBlocks_project_file>

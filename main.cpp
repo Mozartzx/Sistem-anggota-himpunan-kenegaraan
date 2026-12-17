@@ -1,7 +1,17 @@
-#include "aplikasi.hpp"
+#include "sistem_keanggotaan.h"
 
 #include <iostream>
 #include <sstream>
+#include <string>
+#include <string_view>
+
+using std::cin;
+using std::cout;
+using std::flush;
+using std::istream;
+using std::istringstream;
+using std::string;
+using std::string_view;
 
 namespace {
 
@@ -49,30 +59,7 @@ bool bacaAngka(istream& in, const char* label, int& hasil) {
     return false;
 }
 
-}
-
-void Aplikasi::jalankan(istream& in, bool demo) {
-    cout << "Sistem Anggota Himpunan Kenegaraan\n";
-    if (demo) {
-        isiDataContoh();
-        cout << "Data demo dimuat.\n";
-    }
-
-    bool berjalan = true;
-    while (berjalan) {
-        tampilkanMenu();
-        int pilihan = -1;
-        if (!bacaAngka(in, "Pilihan", pilihan)) {
-            berjalan = false;
-            continue;
-        }
-        berjalan = prosesPilihan(pilihan, in);
-    }
-
-    cout << "Program selesai.\n";
-}
-
-void Aplikasi::tampilkanMenu() const {
+void tampilkanMenu() {
     cout << "\n=== MENU BENUA ===\n"
          << " 1. Tambah benua\n"
          << " 2. Hapus benua\n"
@@ -102,46 +89,7 @@ void Aplikasi::tampilkanMenu() const {
          << " 0. Keluar\n";
 }
 
-bool Aplikasi::prosesPilihan(int pilihan, istream& in) {
-    switch (pilihan) {
-        case 0:
-            return false;
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            return menuBenua(pilihan, in);
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-            return menuNegara(pilihan, in);
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-            return menuOrganisasi(pilihan, in);
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-        case 18:
-        case 19:
-            return menuRelasi(pilihan, in);
-        case 20:
-            sistem.tampilkanSemua();
-            return true;
-        case 21:
-            sistem.tampilkanNegaraTeraktif();
-            return true;
-        default:
-            cout << "Pilihan tidak tersedia.\n";
-            return true;
-    }
-}
-
-bool Aplikasi::menuBenua(int pilihan, istream& in) {
+bool menuBenua(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     if (pilihan == 4) {
         sistem.tampilkanBenua();
         return true;
@@ -180,7 +128,7 @@ bool Aplikasi::menuBenua(int pilihan, istream& in) {
     }
 }
 
-bool Aplikasi::menuNegara(int pilihan, istream& in) {
+bool menuNegara(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     Benua benua;
     if (!bacaTeks(in, "Kode benua", benua.kodeBenua)) {
         return false;
@@ -250,7 +198,7 @@ bool Aplikasi::menuNegara(int pilihan, istream& in) {
     }
 }
 
-bool Aplikasi::menuOrganisasi(int pilihan, istream& in) {
+bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     Benua benua;
     if (!bacaTeks(in, "Kode benua", benua.kodeBenua)) {
         return false;
@@ -299,7 +247,7 @@ bool Aplikasi::menuOrganisasi(int pilihan, istream& in) {
     }
 }
 
-bool Aplikasi::menuRelasi(int pilihan, istream& in) {
+bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     Benua benua;
     if (!bacaTeks(in, "Kode benua", benua.kodeBenua)) {
         return false;
@@ -354,9 +302,8 @@ bool Aplikasi::menuRelasi(int pilihan, istream& in) {
                      << " ditambahkan ke organisasi.\n";
             } else {
                 InfoRelasi relasiAda;
-                Negara dummy;
                 if (sistem.cariAnggota(benua.kodeBenua, org.kodeOrganisasi,
-                                       kodeNegara, dummy, relasiAda) &&
+                                       kodeNegara, negaraTerdaftar, relasiAda) &&
                     relasiAda.diblacklist) {
                     cout << "Negara sedang masuk daftar blacklist organisasi ini.\n";
                 } else {
@@ -422,7 +369,7 @@ bool Aplikasi::menuRelasi(int pilihan, istream& in) {
     }
 }
 
-void Aplikasi::isiDataContoh() {
+void isiDataContoh(SistemKeanggotaan& sistem) {
     sistem.tambahBenua({"ASIA", "Asia"});
     sistem.tambahBenua({"AMERIKA", "Amerika"});
     sistem.tambahBenua({"EROPA", "Eropa"});
@@ -478,4 +425,71 @@ void Aplikasi::isiDataContoh() {
     sistem.tambahAnggota("GLOBAL", "OPEC", "KWT", 1960);
     sistem.tambahAnggota("GLOBAL", "OPEC", "SAU", 1960);
     sistem.tambahAnggota("GLOBAL", "OPEC", "VEN", 1960);
+}
+
+bool prosesPilihan(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+    switch (pilihan) {
+        case 0:
+            return false;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            return menuBenua(sistem, pilihan, in);
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            return menuNegara(sistem, pilihan, in);
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            return menuOrganisasi(sistem, pilihan, in);
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+            return menuRelasi(sistem, pilihan, in);
+        case 20:
+            sistem.tampilkanSemua();
+            return true;
+        case 21:
+            sistem.tampilkanNegaraTeraktif();
+            return true;
+        default:
+            cout << "Pilihan tidak tersedia.\n";
+            return true;
+    }
+}
+
+} // namespace
+
+int main(int argc, char* argv[]) {
+    if (argc > 2 || (argc == 2 && string_view{argv[1]} != "--demo")) {
+        cout << "Penggunaan: kenegaraan [--demo]\n";
+        return 1;
+    }
+
+    SistemKeanggotaan sistem;
+    cout << "Sistem Anggota Himpunan Kenegaraan\n";
+    if (argc == 2) {
+        isiDataContoh(sistem);
+        cout << "Data demo dimuat.\n";
+    }
+
+    bool berjalan = true;
+    while (berjalan) {
+        tampilkanMenu();
+        int pilihan = -1;
+        if (!bacaAngka(cin, "Pilihan", pilihan)) {
+            break;
+        }
+        berjalan = prosesPilihan(sistem, pilihan, cin);
+    }
+
+    cout << "Program selesai.\n";
 }

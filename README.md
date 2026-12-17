@@ -10,6 +10,17 @@ Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ ini 
 
 [Laporan tugas besar](LAPORAN.md) berisi tujuan, studi kasus, diagram class dan ADT, rujukan kode, hasil pengujian, analisis, serta kesimpulan.
 
+## Struktur kode
+
+| File | Isi |
+| --- | --- |
+| [sistem_keanggotaan.h](sistem_keanggotaan.h) | Tipe data, node, list, dan deklarasi operasi MLL |
+| [main.cpp](main.cpp) | Program utama, menu, masukan pengguna, dan data demo |
+| [benua.cpp](benua.cpp) | Operasi daftar benua dan tampilan seluruh struktur |
+| [negara.cpp](negara.cpp) | Operasi daftar negara, poin kontribusi, dan peringkat |
+| [organisasi.cpp](organisasi.cpp) | Operasi daftar organisasi pada setiap benua |
+| [keanggotaan.cpp](keanggotaan.cpp) | Relasi organisasi dengan negara, anggota aktif, dan blacklist |
+
 ## Menjalankan lewat Code::Blocks
 
 1. Buka [SistemAnggotaHimpunanKenegaraan.cbp](SistemAnggotaHimpunanKenegaraan.cbp) lewat **File → Open**.
