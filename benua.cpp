@@ -6,6 +6,16 @@ using std::cout;
 using std::string;
 
 SistemKeanggotaan::~SistemKeanggotaan() {
+    while (organisasiList.first != nullptr) {
+        AdrOrganisasi organisasi = organisasiList.first;
+        organisasiList.first = organisasi->next;
+        bebaskanOrganisasi(organisasi);
+    }
+    while (negaraList.first != nullptr) {
+        AdrNegara negara = negaraList.first;
+        negaraList.first = negara->next;
+        delete negara;
+    }
     while (benuaList.first != nullptr) {
         AdrBenua benua = benuaList.first;
         benuaList.first = benua->next;
@@ -28,7 +38,7 @@ bool SistemKeanggotaan::tambahBenua(const Benua& info) {
         return false;
     }
 
-    AdrBenua benuaBaru = new ElmBenua{info, nullptr, {}, {}};
+    AdrBenua benuaBaru = new ElmBenua{info, nullptr, {}};
     if (benuaList.first == nullptr) {
         benuaList.first = benuaBaru;
     } else {
@@ -58,24 +68,32 @@ bool SistemKeanggotaan::hapusBenua(const string& kodeBenua) {
         sebelum->next = benua->next;
     }
 
-    // Organisasi di benua lain bisa menunjuk negara dari benua yang dihapus.
-    for (AdrNegara negara = benua->negara.first; negara != nullptr; negara = negara->next) {
-        hapusRelasiKeNegara(negara);
+    AdrNegara sebelumNegara = nullptr;
+    AdrNegara negara = negaraList.first;
+    while (negara != nullptr) {
+        AdrNegara berikut = negara->next;
+        if (negara->benuaAsal == benua) {
+            hapusRelasiKeNegara(negara);
+            if (sebelumNegara == nullptr) {
+                negaraList.first = berikut;
+            } else {
+                sebelumNegara->next = berikut;
+            }
+            delete negara;
+        } else {
+            sebelumNegara = negara;
+        }
+        negara = berikut;
     }
     bebaskanBenua(benua);
     return true;
 }
 
 void SistemKeanggotaan::bebaskanBenua(AdrBenua benua) {
-    while (benua->organisasi.first != nullptr) {
-        AdrOrganisasi organisasi = benua->organisasi.first;
-        benua->organisasi.first = organisasi->next;
-        bebaskanOrganisasi(organisasi);
-    }
-    while (benua->negara.first != nullptr) {
-        AdrNegara negara = benua->negara.first;
-        benua->negara.first = negara->next;
-        delete negara;
+    while (benua->rujukanOrg.first != nullptr) {
+        AdrRujukanOrg rujukan = benua->rujukanOrg.first;
+        benua->rujukanOrg.first = rujukan->next;
+        delete rujukan;
     }
     delete benua;
 }
@@ -102,7 +120,6 @@ void SistemKeanggotaan::tampilkanBenua() const {
 void SistemKeanggotaan::tampilkanSemua() const {
     if (benuaList.first == nullptr) {
         tampilkanBenua();
-        return;
     }
 
     for (const ElmBenua* benua = benuaList.first; benua != nullptr; benua = benua->next) {
@@ -111,14 +128,17 @@ void SistemKeanggotaan::tampilkanSemua() const {
         cetakNegara(*benua);
 
         cout << "  Daftar organisasi:\n";
-        if (benua->organisasi.first == nullptr) {
-            cout << "    Belum ada organisasi.\n";
+        if (benua->rujukanOrg.first == nullptr) {
+            cout << "    Belum ada rujukan organisasi.\n";
         }
-        for (const ElmOrganisasi* organisasi = benua->organisasi.first;
-             organisasi != nullptr; organisasi = organisasi->next) {
+        for (const OrganizationRefNode* rujukan = benua->rujukanOrg.first;
+             rujukan != nullptr; rujukan = rujukan->next) {
+            const ElmOrganisasi* organisasi = rujukan->organisasi;
             cout << "    [" << organisasi->info.kodeOrganisasi << "] "
                  << organisasi->info.namaOrganisasi << '\n';
             cetakAnggota(*organisasi);
         }
     }
+    cout << "\nDaftar organisasi master:\n";
+    tampilkanOrganisasiGlobal();
 }

@@ -12,89 +12,53 @@ Program Studi S1 Rekayasa Perangkat Lunak
 
 ## Tujuan
 
-Menerapkan Multi Linked List (MLL) dalam C++17 untuk memodelkan hierarki **Benua → Organisasi → Negara** tanpa duplikasi data negara. Negara disimpan satu kali pada benuanya sehingga negara yang belum bergabung ke organisasi mana pun tetap berdiri sebagai anggota benua. Sistem juga mendukung daftar **blacklist** organisasi, **poin kontribusi** negara, serta **sorting** peringkat negara ter-aktif.
+Menerapkan Multi Linked List dalam program C++ untuk mencatat benua, organisasi antarnegara, dan negara. Negara tetap dapat terdaftar tanpa menjadi anggota organisasi. Pengguna dapat menelusuri benua, organisasi yang dirujuknya, lalu negara yang tercatat pada relasi organisasi.
 
-## Studi kasus
+## Studi kasus dan aturan data
 
-Setiap benua memiliki daftar negara dan daftar organisasi yang berada di bawahnya. Sebuah organisasi dapat memiliki anggota aktif maupun negara yang masuk daftar blacklist dari benuanya maupun lintas benua. Data negara (`kodeNegara`, `namaNegara`, `poinKontribusi`) hanya ditulis satu kali sebagai node `ElmNegara`, sementara relasi organisasi cukup menyimpan pointer ke node negara tersebut beserta atribut keanggotaannya.
+Tiap negara terdaftar sekali di `ListNegara`. Tiap organisasi terdaftar sekali di `ListOrganisasi`. Benua seperti Asia dan Eropa dapat menunjuk ke organisasi lintas benua yang sama, misalnya PBB. Organisasi dapat memiliki anggota dari benua mana pun yang terdaftar di sistem. Tahun bergabung, status blacklist, dan keterangan disimpan pada relasi untuk pasangan organisasi dan negara.
 
-| Elemen | Data yang disimpan | Aturan |
-| --- | --- | --- |
-| Benua (parent utama) | Kode benua, nama benua | Kode benua unik. Memiliki list organisasi dan list negara. |
-| Negara (entitas unik per benua) | Kode negara, nama negara, poin kontribusi | Kode negara unik secara global (ditulis satu kali). Tetap berdiri sebagai anggota benua meski belum bergabung ke organisasi. Poin kontribusi ≥ 0. |
-| Organisasi (child benua) | Kode organisasi, nama organisasi | Kode organisasi unik pada benuanya. Pencarian mengikuti urutan `Benua -> Organisasi -> Negara`. |
-| Relasi organisasi–negara | Pointer `AdrNegara`, tahun bergabung, status blacklist, keterangan | Menghubungkan organisasi ke node negara tanpa menduplikasi data negara. Negara berstatus blacklist ditolak menjadi anggota aktif sampai blacklist dicabut. |
-
-Kode dibandingkan persis setelah spasi di tepi masukan dibuang. Mode demo (`--demo`) memuat 5 benua (`ASIA`, `AMERIKA`, `EROPA`, `OSEANIA`, `GLOBAL`), 4 organisasi (`ASEAN`, `UE`, `PBB`, `OPEC`), 18 negara unik (termasuk negara mandiri tanpa organisasi seperti `TLS` dan `MCO`), serta contoh blacklist (`PRK` pada `PBB`).
-
-## Diagram class proyek
-
-`main.cpp` mengurus antarmuka menu terminal dengan loop boolean (`bool berjalan`) dan percabangan `switch-case`. `SistemKeanggotaan` memiliki semua node MLL dan membebaskannya ketika program berakhir.
-
-```mermaid
-classDiagram
-    direction TB
-
-    class SistemKeanggotaan {
-        +tambahBenua(info) bool
-        +hapusBenua(kodeBenua) bool
-        +cariBenua(kodeBenua, hasil) bool
-        +tambahNegara(kodeBenua, info) bool
-        +hapusNegara(kodeBenua, kodeNegara) bool
-        +ubahPoinKontribusi(kodeBenua, kodeNegara, poinBaru) bool
-        +tambahOrganisasi(kodeBenua, info) bool
-        +hapusOrganisasi(kodeBenua, kodeOrganisasi) bool
-        +tambahAnggota(kodeBenua, kodeOrg, kodeNegara, tahun) bool
-        +blacklistNegara(kodeBenua, kodeOrg, kodeNegara, ket) bool
-        +cabutBlacklist(kodeBenua, kodeOrg, kodeNegara) bool
-        +daftarNegaraTeraktif() vector~PeringkatNegara~
-    }
-
-    class Benua {
-        +string kodeBenua
-        +string namaBenua
-    }
-
-    class Organisasi {
-        +string kodeOrganisasi
-        +string namaOrganisasi
-    }
-
-    class Negara {
-        +string kodeNegara
-        +string namaNegara
-        +int poinKontribusi
-    }
-
-    class InfoRelasi {
-        +int tahunBergabung
-        +bool diblacklist
-        +string keterangan
-    }
-
-    SistemKeanggotaan --> "0..*" Benua : mengelola
-    Benua "1" *-- "0..*" Organisasi : menaungi
-    Benua "1" *-- "0..*" Negara : beranggotakan
-    Organisasi "1" -- "0..*" InfoRelasi : relasi
-    InfoRelasi --> "1" Negara : menunjuk
-```
+Setiap negara memiliki satu pointer `benuaAsal`. Poin kontribusi tetap disimpan satu kali pada negara sebagaimana di branch dasar Raihan. Ranking menggunakan Selection Sort pada salinan data negara dan benua, dengan kode negara sebagai pembanding jika poinnya sama.
 
 ## Diagram ADT Multi Linked List
 
-Rancangan menggunakan MLL berbasis Singly Linked List dengan pemisahan node master `ElmNegara` dan node relasi `ElmRelasi`:
+![Diagram tiga list utama dengan Afrika, Uni Afrika, dan Afrika Selatan](assets/usulan-adt-tiga-list.jpg)
+
+Gambar menampilkan contoh kecil untuk memperlihatkan sambungan pointer. Contoh ini berbeda jumlah node dari data demo bawaan.
+
+| Tipe | Field | Fungsi |
+| --- | --- | --- |
+| `ListBenua`, `ListOrganisasi`, `ListNegara` | `first` | Tiga list utama sejajar milik `SistemKeanggotaan`. |
+| `ElmBenua` | `info`, `next`, `rujukanOrg` | Menyimpan data benua dan list rujukan organisasi yang terkait. |
+| `OrganizationRefList` | `first` | Kepala list rujukan milik satu benua. |
+| `OrganizationRefNode` | `organisasi`, `next` | Menunjuk ke organisasi master dan menyambung ke rujukan berikutnya. |
+| `ElmOrganisasi` | `info`, `next`, `relasi` | Menyimpan data organisasi dan list relasinya. |
+| `ListRelasi` | `first` | Kepala list keanggotaan dan blacklist milik organisasi. |
+| `ElmRelasi` | `negara`, `info`, `next` | Menunjuk ke negara master dan menyimpan data khusus relasi. |
+| `ElmNegara` | `info`, `benuaAsal`, `next` | Menyimpan negara dan menunjuk satu benua asal. |
 
 ```mermaid
 classDiagram
-    direction TB
-
+    direction LR
+    class SistemKeanggotaan {
+        -ListBenua benuaList
+        -ListOrganisasi organisasiList
+        -ListNegara negaraList
+    }
     class ListBenua {
         first : AdrBenua
     }
     class ElmBenua {
         info : Benua
         next : AdrBenua
-        organisasi : ListOrganisasi
-        negara : ListNegara
+        rujukanOrg : OrganizationRefList
+    }
+    class OrganizationRefList {
+        first : AdrRujukanOrg
+    }
+    class OrganizationRefNode {
+        organisasi : AdrOrganisasi
+        next : AdrRujukanOrg
     }
     class ListOrganisasi {
         first : AdrOrganisasi
@@ -104,13 +68,6 @@ classDiagram
         next : AdrOrganisasi
         relasi : ListRelasi
     }
-    class ListNegara {
-        first : AdrNegara
-    }
-    class ElmNegara {
-        info : Negara
-        next : AdrNegara
-    }
     class ListRelasi {
         first : AdrRelasi
     }
@@ -119,40 +76,80 @@ classDiagram
         info : InfoRelasi
         next : AdrRelasi
     }
+    class ListNegara {
+        first : AdrNegara
+    }
+    class ElmNegara {
+        info : Negara
+        benuaAsal : AdrBenua
+        next : AdrNegara
+    }
 
-    ListBenua --> "0..1" ElmBenua : first
-    ElmBenua --> "0..1" ElmBenua : next
-    ElmBenua *-- "1" ListOrganisasi : organisasi
-    ElmBenua *-- "1" ListNegara : negara
-    ListOrganisasi --> "0..1" ElmOrganisasi : first
-    ElmOrganisasi --> "0..1" ElmOrganisasi : next
-    ElmOrganisasi *-- "1" ListRelasi : relasi
-    ListNegara --> "0..1" ElmNegara : first
-    ElmNegara --> "0..1" ElmNegara : next
-    ListRelasi --> "0..1" ElmRelasi : first
-    ElmRelasi --> "0..1" ElmRelasi : next
-    ElmRelasi --> "1" ElmNegara : negara
+    SistemKeanggotaan *-- ListBenua : benuaList
+    SistemKeanggotaan *-- ListOrganisasi : organisasiList
+    SistemKeanggotaan *-- ListNegara : negaraList
+    ListBenua --> ElmBenua : first
+    ElmBenua --> ElmBenua : next
+    ElmBenua *-- OrganizationRefList : rujukanOrg
+    OrganizationRefList --> OrganizationRefNode : first
+    OrganizationRefNode --> OrganizationRefNode : next
+    OrganizationRefNode --> ElmOrganisasi : organisasi
+    ListOrganisasi --> ElmOrganisasi : first
+    ElmOrganisasi --> ElmOrganisasi : next
+    ElmOrganisasi *-- ListRelasi : relasi
+    ListRelasi --> ElmRelasi : first
+    ElmRelasi --> ElmRelasi : next
+    ElmRelasi --> ElmNegara : negara
+    ListNegara --> ElmNegara : first
+    ElmNegara --> ElmNegara : next
+    ElmNegara --> ElmBenua : benuaAsal
 ```
 
 ## Implementasi C++
 
-| Bagian | Kode lengkap |
+| Bagian | Kode |
 | --- | --- |
-| Tipe data, node, list, dan deklarasi operasi MLL | [sistem_keanggotaan.h](sistem_keanggotaan.h) |
-| Operasi benua dan tampilan seluruh struktur | [benua.cpp](benua.cpp) |
-| Operasi negara, poin kontribusi, dan selection sort | [negara.cpp](negara.cpp) |
-| Operasi organisasi dan pembebasan daftar relasi | [organisasi.cpp](organisasi.cpp) |
-| Keanggotaan, relasi pointer, dan blacklist | [keanggotaan.cpp](keanggotaan.cpp) |
-| Program utama, loop boolean switch-case, validasi masukan, dan data demo | [main.cpp](main.cpp) |
-| Pengujian unit MLL & kasus batas | [uji_mll.cpp](tests/uji_mll.cpp) |
+| Deklarasi ADT dan fungsi | [sistem_keanggotaan.h](sistem_keanggotaan.h) |
+| Benua dan tampilan seluruh struktur | [benua.cpp](benua.cpp) |
+| Master negara, pencarian, dan peringkat | [negara.cpp](negara.cpp) |
+| Master organisasi dan rujukan benua | [organisasi.cpp](organisasi.cpp) |
+| Keanggotaan dan blacklist | [keanggotaan.cpp](keanggotaan.cpp) |
+| Menu dan data demo | [main.cpp](main.cpp) |
+| Pengujian | [uji_mll.cpp](tests/uji_mll.cpp) |
+
+Menu **10** membuat satu organisasi master dan rujukan awal dari benua. Menu **22** menambahkan rujukan benua untuk organisasi yang telah ada. Menu **23** melepas rujukan benua saja. Organisasi tetap tercatat dan bisa dirujuk kembali, sekalipun semua rujukannya pernah dilepas.
+
+Menu **11** menghapus organisasi master sekaligus semua rujukan benua dan relasi keanggotaannya. Negara yang dirujuk organisasi itu tetap terdaftar. Saat negara dihapus, semua organisasi dibersihkan dari relasi yang menunjuk negara tersebut sebelum memorinya dibebaskan. Saat benua dihapus, negara yang menunjuk benua itu dan relasinya ikut dibersihkan. Organisasi master tetap ada.
+
+Blacklist berlaku per pasangan organisasi–negara. Benua yang berbeda bisa mengakses blacklist yang sama bila keduanya merujuk organisasi yang sama. Menu **16** menelusuri benua, rujukan organisasi pada benua tersebut, lalu list relasi organisasi.
+
+## Hasil pengujian
+
+| Skenario | Hasil yang diverifikasi |
+| --- | --- |
+| Tambah negara atau organisasi dengan kode yang sudah dipakai di benua lain | Data duplikat ditolak. |
+| Daftarkan PBB sekali dan rujuk dari beberapa benua | Data master hanya muncul sekali. Relasi PBB dapat diakses melalui tiap rujukan. |
+| Ubah relasi anggota menjadi blacklist melalui satu benua | Status yang sama terlihat ketika PBB diakses melalui benua lain. |
+| Lepas rujukan benua lalu hubungkan kembali | Organisasi dan anggotanya tetap tersedia. |
+| Hapus organisasi master | Semua rujukannya hilang. Data negara tetap ada. |
+| Hapus benua asal negara yang dirujuk organisasi | Relasi ke negara itu dibersihkan. Organisasi dan anggota dari benua lain tetap tersedia. |
+| Buat peringkat | Selection Sort menampilkan poin negara tertinggi lebih dulu. |
+
+Pengujian otomatis lewat CTest lulus. Build Debug dari file proyek Code::Blocks juga berhasil. Pada demo, pencarian `IDN` lewat `ASIA → PBB` dan `EROPA → PBB` menghasilkan status aktif, tahun 1950, dan poin 90 pada kedua jalur. Pilihan 22 dan 23 berhasil menambah dan melepas kembali rujukan Eropa. Pilihan 16 dengan `AFRIKA → UA → ZAF` menampilkan relasi demo Afrika Selatan.
 
 ## Analisis
 
-1. **Efisiensi pencarian (`Benua -> Organisasi -> Negara`)**: Pencarian tidak memindai satu list organisasi datar secara global, melainkan mempersempit ruang pencarian ke `ElmBenua` terlebih dahulu (`O(B)`), lalu `ElmOrganisasi` di benua tersebut (`O(O)`), dan terakhir `ElmRelasi` (`O(R)`).
-2. **Penghapusan redundansi negara**: Karena `ElmRelasi` hanya menyimpan pointer `AdrNegara` ke node `ElmNegara` di benua asalnya, nama negara dan poin kontribusi hanya disimpan sekali. Pembaruan poin kontribusi pada node negara otomatis terbaca di seluruh organisasi yang terhubung.
-3. **Keamanan memori**: Saat sebuah `ElmNegara` atau `ElmBenua` dihapus, `hapusRelasiKeNegara` membersihkan semua `ElmRelasi` yang menunjuk ke negara tersebut di seluruh benua dan organisasi sebelum dealokasi, mencegah *dangling pointer*.
-4. **Pengurutan negara ter-aktif**. `daftarNegaraTeraktif` mengumpulkan seluruh negara di semua benua lalu mengurutkannya menggunakan *Selection Sort* secara menurun berdasarkan `poinKontribusi` (kompleksitas `O(N^2)` dengan `N` total negara).
+Pencarian anggota melalui benua memakai **O(B + R + A)** dalam kasus terburuk. `B` adalah jumlah benua, `R` jumlah rujukan organisasi pada benua terpilih, dan `A` jumlah relasi pada organisasi terpilih. Setelah rujukan ditemukan, program langsung membaca node organisasi yang ditunjuk. Program tidak perlu memindai seluruh list organisasi lagi.
 
-## Status Build
+Pencarian kode negara dari list master dan penampilan negara per benua memeriksa hingga **O(N)** node negara. Untuk tampilan per benua, pemilahan menggunakan pointer `benuaAsal`. Selection Sort peringkat memerlukan **O(N²)** waktu dan daftar sementara **O(N)**.
 
-Pengujian operasi MLL dijalankan melalui CTest. Langkah build dan pengujian tersedia di [README.md](README.md).
+## Kesimpulan
+
+Tiga list utama memisahkan data master dari hubungan antarentitas. Rujukan benua memungkinkan satu organisasi diakses dari beberapa benua. Relasi organisasi memungkinkan satu negara ikut beberapa organisasi tanpa membuat node negara tambahan.
+
+## Referensi
+
+- Brief tugas besar dan revisi asisten praktikum.
+- Slide teori *Singly Linked List* dan *Multi Linked List*.
+- [Contoh Multi Linked List Bentuk III-B](https://github.com/ASD-ADF/ASD_MultiList/blob/master/asset/03B.png).
+- [African Union — Daftar negara anggota](https://au.int/en/AU_Member_States).

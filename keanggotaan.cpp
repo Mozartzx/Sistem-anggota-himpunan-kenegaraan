@@ -49,11 +49,9 @@ void SistemKeanggotaan::hapusRelasi(ElmOrganisasi& organisasi, const ElmNegara* 
 }
 
 void SistemKeanggotaan::hapusRelasiKeNegara(const ElmNegara* negara) {
-    for (AdrBenua benua = benuaList.first; benua != nullptr; benua = benua->next) {
-        for (AdrOrganisasi organisasi = benua->organisasi.first;
-             organisasi != nullptr; organisasi = organisasi->next) {
-            hapusRelasi(*organisasi, negara);
-        }
+    for (AdrOrganisasi organisasi = organisasiList.first;
+         organisasi != nullptr; organisasi = organisasi->next) {
+        hapusRelasi(*organisasi, negara);
     }
 }
 

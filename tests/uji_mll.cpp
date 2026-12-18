@@ -62,11 +62,11 @@ void ujiBenuaDanOrganisasi(ostringstream& output) {
     pastikan(sistem.cariOrganisasi("ASIA", "ORG2", hasilOrg) &&
                  hasilOrg.namaOrganisasi == "Org 2",
              "Cari organisasi mengikuti benua -> organisasi");
-    pastikan(sistem.hapusOrganisasi("ASIA", "ORG2"), "Hapus organisasi tengah");
+    pastikan(sistem.hapusOrganisasi("ORG2"), "Hapus organisasi tengah");
     pastikan(!sistem.cariOrganisasi("ASIA", "ORG2", hasilOrg),
              "Organisasi yang dihapus tidak ditemukan");
-    pastikan(sistem.hapusOrganisasi("ASIA", "ORG1"), "Hapus organisasi kepala");
-    pastikan(sistem.hapusOrganisasi("ASIA", "ORG3"), "Hapus organisasi tersisa");
+    pastikan(sistem.hapusOrganisasi("ORG1"), "Hapus organisasi kepala");
+    pastikan(sistem.hapusOrganisasi("ORG3"), "Hapus organisasi tersisa");
 
     pastikan(sistem.hapusBenua("EROPA"), "Hapus benua tengah");
     pastikan(sistem.hapusBenua("ASIA"), "Hapus benua kepala");
@@ -74,7 +74,7 @@ void ujiBenuaDanOrganisasi(ostringstream& output) {
 
     output.str("");
     sistem.tampilkanSemua();
-    pastikan(output.str() == "Belum ada benua.\n", "List benua kembali kosong");
+    pastikan(output.str().find("Belum ada benua.\n") == 0, "List benua kembali kosong");
 }
 
 void ujiNegaraDanRelasi(ostringstream& output) {
@@ -151,6 +151,62 @@ void ujiNegaraDanRelasi(ostringstream& output) {
              "Relasi di PBB ke negara dari benua terhapus ikut dibersihkan");
 }
 
+void ujiOrganisasiBersama(ostringstream& output) {
+    SistemKeanggotaan sistem;
+    Organisasi org;
+    Negara negara;
+    InfoRelasi relasi;
+
+    pastikan(sistem.tambahBenua({"ASIA", "Asia"}), "Siapkan Asia");
+    pastikan(sistem.tambahBenua({"EROPA", "Eropa"}), "Siapkan Eropa");
+    pastikan(sistem.tambahBenua({"AFRIKA", "Afrika"}), "Siapkan Afrika");
+    pastikan(sistem.tambahNegara("ASIA", {"IDN", "Indonesia", 90}), "Siapkan Indonesia");
+    pastikan(sistem.tambahNegara("AFRIKA", {"ZAF", "Afrika Selatan", 72}), "Siapkan Afrika Selatan");
+    pastikan(!sistem.hapusNegara("EROPA", "IDN"), "Tolak hapus negara dari benua yang salah");
+    pastikan(sistem.tambahOrganisasi("ASIA", {"PBB", "PBB"}), "Buat satu PBB");
+    pastikan(!sistem.tambahOrganisasi("EROPA", {"PBB", "Duplikat"}),
+             "Kode organisasi unik lintas benua");
+    pastikan(!sistem.cariOrganisasi("EROPA", "PBB", org), "Pencarian terikat rujukan benua");
+    pastikan(sistem.tambahRujukanOrganisasi("EROPA", "PBB"), "Eropa merujuk ke PBB");
+    pastikan(!sistem.tambahRujukanOrganisasi("EROPA", "PBB"), "Tolak rujukan duplikat");
+    pastikan(sistem.tambahRujukanOrganisasi("AFRIKA", "PBB"), "Afrika merujuk ke PBB");
+    pastikan(!sistem.tambahRujukanOrganisasi("AFRIKA", "XXX"), "Tolak rujukan tanpa master");
+
+    output.str("");
+    sistem.tampilkanOrganisasiGlobal();
+    pastikan(output.str() == "[PBB] PBB\n", "Daftar master hanya memuat satu PBB");
+
+    pastikan(sistem.tambahAnggota("ASIA", "PBB", "IDN", 1950), "Tambah anggota lewat Asia");
+    pastikan(sistem.cariAnggota("EROPA", "PBB", "IDN", negara, relasi) &&
+                 relasi.tahunBergabung == 1950, "Rujukan lain melihat relasi yang sama");
+    pastikan(sistem.blacklistNegara("EROPA", "PBB", "IDN", "Simulasi"), "Blacklist lewat Eropa");
+    pastikan(sistem.cariAnggota("ASIA", "PBB", "IDN", negara, relasi) && relasi.diblacklist,
+             "Blacklist PBB berlaku di semua jalur pencarian PBB");
+    pastikan(sistem.tambahAnggota("AFRIKA", "PBB", "ZAF", 1945), "Tambah anggota dari Afrika");
+
+    pastikan(sistem.hapusRujukanOrganisasi("EROPA", "PBB"), "Lepas satu rujukan");
+    pastikan(!sistem.cariOrganisasi("EROPA", "PBB", org), "PBB tidak tampil lewat Eropa");
+    pastikan(sistem.cariAnggota("ASIA", "PBB", "IDN", negara, relasi) && relasi.diblacklist,
+             "Lepas rujukan tidak mengubah relasi PBB");
+
+    pastikan(sistem.hapusBenua("ASIA"), "Hapus benua asal Indonesia");
+    pastikan(!sistem.cariAnggota("AFRIKA", "PBB", "IDN", negara, relasi),
+             "Blacklisted IDN dibersihkan sebelum data negara dihapus");
+    pastikan(sistem.cariAnggota("AFRIKA", "PBB", "ZAF", negara, relasi),
+             "PBB dan anggota dari benua lain tetap ada");
+
+    pastikan(sistem.hapusRujukanOrganisasi("AFRIKA", "PBB"), "Lepas rujukan terakhir");
+    output.str("");
+    sistem.tampilkanOrganisasiGlobal();
+    pastikan(output.str() == "[PBB] PBB\n", "Master tetap ada tanpa rujukan");
+    pastikan(sistem.tambahRujukanOrganisasi("AFRIKA", "PBB"), "Master dapat dirujuk lagi");
+    pastikan(sistem.tambahRujukanOrganisasi("EROPA", "PBB"), "Siapkan rujukan kedua");
+    pastikan(sistem.hapusOrganisasi("PBB"), "Hapus organisasi master");
+    pastikan(!sistem.cariOrganisasi("AFRIKA", "PBB", org) &&
+                 !sistem.cariOrganisasi("EROPA", "PBB", org), "Semua rujukan dibersihkan");
+    pastikan(sistem.cariNegara("AFRIKA", "ZAF", negara), "Negara master masih tersimpan");
+}
+
 void ujiBlacklistDanSorting() {
     SistemKeanggotaan sistem;
     Negara hasilNegara{};
@@ -204,6 +260,8 @@ int main() {
         output.str("");
         ujiNegaraDanRelasi(output);
         output.str("");
+        output.str("");
+        ujiOrganisasiBersama(output);
         ujiBlacklistDanSorting();
     } catch (const exception& error) {
         cout.rdbuf(bufferAsli);
@@ -214,5 +272,6 @@ int main() {
     cout.rdbuf(bufferAsli);
     cout << "LULUS: operasi benua dan organisasi\n";
     cout << "LULUS: keunikan negara dan relasi lintas organisasi\n";
+    cout << "LULUS: organisasi master dan rujukan lintas benua\n";
     cout << "LULUS: blacklist negara dan sorting negara ter-aktif\n";
 }

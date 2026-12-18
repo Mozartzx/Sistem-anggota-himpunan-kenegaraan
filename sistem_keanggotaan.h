@@ -25,9 +25,11 @@ struct InfoRelasi {
     std::string keterangan;
 };
 
-// Setiap list menunjuk elemen pertama, lalu elemen disambung lewat next.
+struct ElmBenua;
+using AdrBenua = ElmBenua*;
 struct ElmNegara {
     Negara info;
+    AdrBenua benuaAsal = nullptr;
     ElmNegara* next = nullptr;
 };
 using AdrNegara = ElmNegara*;
@@ -37,7 +39,7 @@ struct ListNegara {
 };
 
 struct ElmRelasi {
-    AdrNegara negara = nullptr; // Menunjuk node negara pada benua asalnya.
+    AdrNegara negara = nullptr;
     InfoRelasi info;
     ElmRelasi* next = nullptr;
 };
@@ -58,13 +60,21 @@ struct ListOrganisasi {
     AdrOrganisasi first = nullptr;
 };
 
+struct OrganizationRefNode {
+    AdrOrganisasi organisasi = nullptr;
+    OrganizationRefNode* next = nullptr;
+};
+using AdrRujukanOrg = OrganizationRefNode*;
+
+struct OrganizationRefList {
+    AdrRujukanOrg first = nullptr;
+};
+
 struct ElmBenua {
     Benua info;
     ElmBenua* next = nullptr;
-    ListOrganisasi organisasi;
-    ListNegara negara;
+    OrganizationRefList rujukanOrg;
 };
-using AdrBenua = ElmBenua*;
 
 struct ListBenua {
     AdrBenua first = nullptr;
@@ -106,7 +116,10 @@ public:
 
     // organisasi.cpp
     bool tambahOrganisasi(const std::string& kodeBenua, const Organisasi& info);
-    bool hapusOrganisasi(const std::string& kodeBenua, const std::string& kodeOrganisasi);
+    bool hapusOrganisasi(const std::string& kodeOrganisasi);
+    bool tambahRujukanOrganisasi(const std::string& kodeBenua, const std::string& kodeOrganisasi);
+    bool hapusRujukanOrganisasi(const std::string& kodeBenua, const std::string& kodeOrganisasi);
+    void tampilkanOrganisasiGlobal() const;
     bool cariOrganisasi(const std::string& kodeBenua, const std::string& kodeOrganisasi,
                         Organisasi& hasil) const;
     bool tampilkanOrganisasi(const std::string& kodeBenua) const;
@@ -128,15 +141,19 @@ public:
 
 private:
     ListBenua benuaList;
+    ListOrganisasi organisasiList;
+    ListNegara negaraList;
 
     AdrBenua cariElmBenua(const std::string& kodeBenua) const;
     static void bebaskanBenua(AdrBenua benua);
 
-    static AdrNegara cariElmNegara(const ElmBenua& benua, const std::string& kodeNegara);
-    AdrNegara cariElmNegaraGlobal(const std::string& kodeNegara,
-                                 AdrBenua* asalBenua = nullptr) const;
-    static void cetakNegara(const ElmBenua& benua);
+    AdrNegara cariElmNegara(const ElmBenua& benua, const std::string& kodeNegara) const;
+    AdrNegara cariElmNegaraGlobal(const std::string& kodeNegara) const;
+    void cetakNegara(const ElmBenua& benua) const;
 
+    AdrOrganisasi cariElmOrganisasiGlobal(const std::string& kodeOrganisasi) const;
+    static void sambungkanRujukan(ElmBenua& benua, AdrOrganisasi organisasi);
+    static bool lepasRujukan(ElmBenua& benua, const ElmOrganisasi* organisasi);
     static AdrOrganisasi cariElmOrganisasi(const ElmBenua& benua,
                                           const std::string& kodeOrganisasi);
     AdrOrganisasi cariElmOrganisasi(const std::string& kodeBenua,

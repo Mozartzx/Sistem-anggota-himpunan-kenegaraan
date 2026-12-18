@@ -71,9 +71,9 @@ void tampilkanMenu() {
          << " 7. Cari negara di benua\n"
          << " 8. Tampilkan negara di suatu benua\n"
          << " 9. Ubah poin kontribusi negara\n"
-         << "=== MENU ORGANISASI (dalam Benua) ===\n"
-         << "10. Tambah organisasi ke benua\n"
-         << "11. Hapus organisasi dari benua\n"
+         << "=== MENU ORGANISASI DAN RUJUKAN ===\n"
+         << "10. Daftarkan organisasi dan rujukan awal\n"
+         << "11. Hapus organisasi dari sistem\n"
          << "12. Cari organisasi di benua\n"
          << "13. Tampilkan organisasi di suatu benua\n"
          << "=== MENU KEANGGOTAAN & BLACKLIST ===\n"
@@ -86,6 +86,9 @@ void tampilkanMenu() {
          << "=== RINGKASAN & PERINGKAT ===\n"
          << "20. Tampilkan seluruh struktur (Benua -> Organisasi -> Negara)\n"
          << "21. Tampilkan daftar negara ter-aktif (sorting poin kontribusi)\n"
+         << "22. Hubungkan organisasi yang sudah terdaftar ke benua\n"
+         << "23. Lepas rujukan organisasi dari benua\n"
+         << "24. Tampilkan daftar organisasi master\n"
          << " 0. Keluar\n";
 }
 
@@ -112,7 +115,7 @@ bool menuBenua(SistemKeanggotaan& sistem, int pilihan, istream& in) {
         }
         case 2:
             cout << (sistem.hapusBenua(benua.kodeBenua)
-                         ? "Benua beserta seluruh organisasi dan negaranya dihapus.\n"
+                         ? "Benua, negara asalnya, dan rujukan benua dihapus. Organisasi master tetap ada.\n"
                          : "Benua tidak ditemukan.\n");
             return true;
         case 3:
@@ -199,6 +202,16 @@ bool menuNegara(SistemKeanggotaan& sistem, int pilihan, istream& in) {
 }
 
 bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+    if (pilihan == 11) {
+        string kodeOrganisasi;
+        if (!bacaTeks(in, "Kode organisasi yang akan dihapus dari seluruh sistem", kodeOrganisasi)) {
+            return false;
+        }
+        cout << (sistem.hapusOrganisasi(kodeOrganisasi)
+                     ? "Organisasi, rujukan, dan relasi keanggotaannya dihapus.\n"
+                     : "Organisasi tidak ditemukan.\n");
+        return true;
+    }
     Benua benua;
     if (!bacaTeks(in, "Kode benua", benua.kodeBenua)) {
         return false;
@@ -225,14 +238,19 @@ bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
                 return false;
             }
             cout << (sistem.tambahOrganisasi(benua.kodeBenua, org)
-                         ? "Organisasi ditambahkan ke benua.\n"
-                         : "Kode organisasi sudah terdaftar pada benua ini.\n");
+                         ? "Organisasi terdaftar dan benua merujuk ke organisasi tersebut.\n"
+                         : "Kode organisasi sudah terdaftar. Gunakan menu 22 untuk menambah rujukan.\n");
             return true;
         }
-        case 11:
-            cout << (sistem.hapusOrganisasi(benua.kodeBenua, org.kodeOrganisasi)
-                         ? "Organisasi dan daftar relasinya dihapus.\n"
-                         : "Organisasi tidak ditemukan di benua ini.\n");
+        case 22:
+            cout << (sistem.tambahRujukanOrganisasi(benua.kodeBenua, org.kodeOrganisasi)
+                         ? "Rujukan organisasi ditambahkan.\n"
+                         : "Organisasi belum terdaftar atau sudah dirujuk oleh benua ini.\n");
+            return true;
+        case 23:
+            cout << (sistem.hapusRujukanOrganisasi(benua.kodeBenua, org.kodeOrganisasi)
+                         ? "Rujukan dilepas. Organisasi master dan keanggotaannya tetap ada.\n"
+                         : "Rujukan organisasi tidak ditemukan.\n");
             return true;
         case 12:
             if (sistem.cariOrganisasi(benua.kodeBenua, org.kodeOrganisasi, org)) {
@@ -374,7 +392,7 @@ void isiDataContoh(SistemKeanggotaan& sistem) {
     sistem.tambahBenua({"AMERIKA", "Amerika"});
     sistem.tambahBenua({"EROPA", "Eropa"});
     sistem.tambahBenua({"OSEANIA", "Oseania"});
-    sistem.tambahBenua({"GLOBAL", "Lintas Benua"});
+    sistem.tambahBenua({"AFRIKA", "Afrika"});
 
     sistem.tambahNegara("ASIA", {"IDN", "Indonesia", 90});
     sistem.tambahNegara("ASIA", {"MYS", "Malaysia", 80});
@@ -397,6 +415,7 @@ void isiDataContoh(SistemKeanggotaan& sistem) {
     sistem.tambahNegara("EROPA", {"MCO", "Monako", 35});
 
     sistem.tambahNegara("OSEANIA", {"AUS", "Australia", 86});
+    sistem.tambahNegara("AFRIKA", {"ZAF", "Afrika Selatan", 72});
 
     sistem.tambahOrganisasi("ASIA", {"ASEAN", "Perhimpunan Bangsa-Bangsa Asia Tenggara"});
     sistem.tambahAnggota("ASIA", "ASEAN", "IDN", 1967);
@@ -409,22 +428,30 @@ void isiDataContoh(SistemKeanggotaan& sistem) {
     sistem.tambahAnggota("EROPA", "UE", "FRA", 1957);
     sistem.tambahAnggota("EROPA", "UE", "DEU", 1957);
 
-    sistem.tambahOrganisasi("GLOBAL", {"PBB", "Perserikatan Bangsa-Bangsa"});
-    sistem.tambahAnggota("GLOBAL", "PBB", "IDN", 1950);
-    sistem.tambahAnggota("GLOBAL", "PBB", "MYS", 1957);
-    sistem.tambahAnggota("GLOBAL", "PBB", "JPN", 1956);
-    sistem.tambahAnggota("GLOBAL", "PBB", "CAN", 1945);
-    sistem.tambahAnggota("GLOBAL", "PBB", "AUS", 1945);
-    sistem.tambahAnggota("GLOBAL", "PBB", "FRA", 1945);
-    sistem.tambahAnggota("GLOBAL", "PBB", "DEU", 1973);
-    sistem.blacklistNegara("GLOBAL", "PBB", "PRK", "Sanksi resolusi keamanan");
+    sistem.tambahOrganisasi("ASIA", {"PBB", "Perserikatan Bangsa-Bangsa"});
+    sistem.tambahRujukanOrganisasi("AMERIKA", "PBB");
+    sistem.tambahRujukanOrganisasi("EROPA", "PBB");
+    sistem.tambahRujukanOrganisasi("OSEANIA", "PBB");
+    sistem.tambahRujukanOrganisasi("AFRIKA", "PBB");
+    sistem.tambahAnggota("ASIA", "PBB", "IDN", 1950);
+    sistem.tambahAnggota("ASIA", "PBB", "MYS", 1957);
+    sistem.tambahAnggota("ASIA", "PBB", "JPN", 1956);
+    sistem.tambahAnggota("ASIA", "PBB", "CAN", 1945);
+    sistem.tambahAnggota("ASIA", "PBB", "AUS", 1945);
+    sistem.tambahAnggota("ASIA", "PBB", "FRA", 1945);
+    sistem.tambahAnggota("ASIA", "PBB", "DEU", 1973);
+    sistem.blacklistNegara("ASIA", "PBB", "PRK", "Contoh blacklist untuk simulasi");
 
-    sistem.tambahOrganisasi("GLOBAL", {"OPEC", "Organisasi Negara-Negara Pengekspor Minyak"});
-    sistem.tambahAnggota("GLOBAL", "OPEC", "IRN", 1960);
-    sistem.tambahAnggota("GLOBAL", "OPEC", "IRQ", 1960);
-    sistem.tambahAnggota("GLOBAL", "OPEC", "KWT", 1960);
-    sistem.tambahAnggota("GLOBAL", "OPEC", "SAU", 1960);
-    sistem.tambahAnggota("GLOBAL", "OPEC", "VEN", 1960);
+    sistem.tambahOrganisasi("ASIA", {"OPEC", "Organisasi Negara-Negara Pengekspor Minyak"});
+    sistem.tambahRujukanOrganisasi("AMERIKA", "OPEC");
+    sistem.tambahAnggota("ASIA", "OPEC", "IRN", 1960);
+    sistem.tambahAnggota("ASIA", "OPEC", "IRQ", 1960);
+    sistem.tambahAnggota("ASIA", "OPEC", "KWT", 1960);
+    sistem.tambahAnggota("ASIA", "OPEC", "SAU", 1960);
+    sistem.tambahAnggota("AMERIKA", "OPEC", "VEN", 1960);
+
+    sistem.tambahOrganisasi("AFRIKA", {"UA", "Uni Afrika"});
+    sistem.tambahAnggota("AFRIKA", "UA", "ZAF", 2002);
 }
 
 bool prosesPilihan(SistemKeanggotaan& sistem, int pilihan, istream& in) {
@@ -446,6 +473,8 @@ bool prosesPilihan(SistemKeanggotaan& sistem, int pilihan, istream& in) {
         case 11:
         case 12:
         case 13:
+        case 22:
+        case 23:
             return menuOrganisasi(sistem, pilihan, in);
         case 14:
         case 15:
@@ -459,6 +488,9 @@ bool prosesPilihan(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             return true;
         case 21:
             sistem.tampilkanNegaraTeraktif();
+            return true;
+        case 24:
+            sistem.tampilkanOrganisasiGlobal();
             return true;
         default:
             cout << "Pilihan tidak tersedia.\n";
