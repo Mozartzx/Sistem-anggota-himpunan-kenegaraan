@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(keanggotaan
-    benua.cpp
     negara.cpp
     organisasi.cpp
     keanggotaan.cpp

@@ -6,11 +6,6 @@
 using std::string;
 using std::vector;
 
-struct Benua {
-    string kodeBenua;
-    string namaBenua;
-};
-
 struct Negara {
     string kodeNegara;
     string namaNegara;
@@ -28,11 +23,8 @@ struct InfoRelasi {
     string keterangan;
 };
 
-struct ElmBenua;
-using AdrBenua = ElmBenua *;
 struct ElmNegara {
     Negara info;
-    AdrBenua benuaAsal = nullptr;
     ElmNegara *next = nullptr;
 };
 using AdrNegara = ElmNegara *;
@@ -63,31 +55,6 @@ struct ListOrganisasi {
     AdrOrganisasi first = nullptr;
 };
 
-struct OrganizationRefNode {
-    AdrOrganisasi organisasi = nullptr;
-    OrganizationRefNode *next = nullptr;
-};
-using AdrRujukanOrg = OrganizationRefNode *;
-
-struct OrganizationRefList {
-    AdrRujukanOrg first = nullptr;
-};
-
-struct ElmBenua {
-    Benua info;
-    ElmBenua *next = nullptr;
-    OrganizationRefList rujukanOrg;
-};
-
-struct ListBenua {
-    AdrBenua first = nullptr;
-};
-
-struct PeringkatNegara {
-    Negara negara;
-    Benua benua;
-};
-
 class SistemKeanggotaan {
 public:
     SistemKeanggotaan() = default;
@@ -96,59 +63,36 @@ public:
     SistemKeanggotaan(const SistemKeanggotaan &) = delete;
     SistemKeanggotaan &operator=(const SistemKeanggotaan &) = delete;
 
-    bool tambahBenua(const Benua &info);
-    bool hapusBenua(const string &kodeBenua);
-    bool cariBenua(const string &kodeBenua, Benua &hasil) const;
-    void tampilkanBenua() const;
     void tampilkanSemua() const;
 
-    bool tambahNegara(const string &kodeBenua, const Negara &info);
-    bool hapusNegara(const string &kodeBenua, const string &kodeNegara);
-    bool cariNegara(const string &kodeBenua, const string &kodeNegara, Negara &hasil) const;
-    bool cariNegaraGlobal(const string &kodeNegara, Negara &hasil, Benua &asalBenua) const;
-    bool tampilkanNegara(const string &kodeBenua) const;
-    bool ubahPoinKontribusi(const string &kodeBenua, const string &kodeNegara, int poinBaru);
-    vector<PeringkatNegara> daftarNegaraTeraktif() const;
+    bool tambahNegara(const Negara &info);
+    bool hapusNegara(const string &kodeNegara);
+    bool cariNegara(const string &kodeNegara, Negara &hasil) const;
+    void tampilkanNegara() const;
+    bool ubahPoinKontribusi(const string &kodeNegara, int poinBaru);
+    vector<Negara> daftarNegaraTeraktif() const;
     void tampilkanNegaraTeraktif() const;
 
-    bool tambahOrganisasi(const string &kodeBenua, const Organisasi &info);
+    bool tambahOrganisasi(const Organisasi &info);
     bool hapusOrganisasi(const string &kodeOrganisasi);
-    bool tambahRujukanOrganisasi(const string &kodeBenua, const string &kodeOrganisasi);
-    bool hapusRujukanOrganisasi(const string &kodeBenua, const string &kodeOrganisasi);
-    void tampilkanOrganisasiGlobal() const;
-    bool cariOrganisasi(const string &kodeBenua, const string &kodeOrganisasi,
-                        Organisasi &hasil) const;
-    bool tampilkanOrganisasi(const string &kodeBenua) const;
+    bool cariOrganisasi(const string &kodeOrganisasi, Organisasi &hasil) const;
+    void tampilkanOrganisasi() const;
 
-    bool tambahAnggota(const string &kodeBenua, const string &kodeOrganisasi,
-                       const string &kodeNegara, int tahunBergabung);
-    bool hapusAnggota(const string &kodeBenua, const string &kodeOrganisasi,
-                      const string &kodeNegara);
-    bool cariAnggota(const string &kodeBenua, const string &kodeOrganisasi, const string &kodeNegara,
-                     Negara &hasilNegara, InfoRelasi &hasilRelasi) const;
-    bool tampilkanAnggota(const string &kodeBenua, const string &kodeOrganisasi) const;
-    bool blacklistNegara(const string &kodeBenua, const string &kodeOrganisasi,
-                         const string &kodeNegara, const string &keterangan);
-    bool cabutBlacklist(const string &kodeBenua, const string &kodeOrganisasi,
-                        const string &kodeNegara);
+    bool tambahAnggota(const string &kodeOrganisasi, const string &kodeNegara, int tahunBergabung);
+    bool hapusAnggota(const string &kodeOrganisasi, const string &kodeNegara);
+    bool cariAnggota(const string &kodeOrganisasi, const string &kodeNegara, Negara &hasilNegara,
+                     InfoRelasi &hasilRelasi) const;
+    bool tampilkanAnggota(const string &kodeOrganisasi) const;
+    bool blacklistNegara(const string &kodeOrganisasi, const string &kodeNegara,
+                         const string &keterangan);
+    bool cabutBlacklist(const string &kodeOrganisasi, const string &kodeNegara);
 
 private:
-    ListBenua benuaList;
     ListOrganisasi organisasiList;
     ListNegara negaraList;
 
-    AdrBenua cariElmBenua(const string &kodeBenua) const;
-    static void bebaskanBenua(AdrBenua benua);
-
-    AdrNegara cariElmNegara(const ElmBenua &benua, const string &kodeNegara) const;
-    AdrNegara cariElmNegaraGlobal(const string &kodeNegara) const;
-    void cetakNegara(const ElmBenua &benua) const;
-
-    AdrOrganisasi cariElmOrganisasiGlobal(const string &kodeOrganisasi) const;
-    static void sambungkanRujukan(ElmBenua &benua, AdrOrganisasi organisasi);
-    static bool lepasRujukan(ElmBenua &benua, const ElmOrganisasi *organisasi);
-    static AdrOrganisasi cariElmOrganisasi(const ElmBenua &benua, const string &kodeOrganisasi);
-    AdrOrganisasi cariElmOrganisasi(const string &kodeBenua, const string &kodeOrganisasi) const;
+    AdrNegara cariElmNegara(const string &kodeNegara) const;
+    AdrOrganisasi cariElmOrganisasi(const string &kodeOrganisasi) const;
     static void bebaskanOrganisasi(AdrOrganisasi organisasi);
 
     static AdrRelasi cariElmRelasi(const ElmOrganisasi &organisasi, const string &kodeNegara);

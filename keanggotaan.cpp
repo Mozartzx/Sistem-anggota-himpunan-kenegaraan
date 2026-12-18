@@ -4,8 +4,20 @@
 
 using namespace std;
 
-AdrRelasi SistemKeanggotaan::cariElmRelasi(const ElmOrganisasi &organisasi,
-                                           const string &kodeNegara) {
+SistemKeanggotaan::~SistemKeanggotaan() {
+    while (organisasiList.first != nullptr) {
+        AdrOrganisasi organisasi = organisasiList.first;
+        organisasiList.first = organisasi->next;
+        bebaskanOrganisasi(organisasi);
+    }
+    while (negaraList.first != nullptr) {
+        AdrNegara negara = negaraList.first;
+        negaraList.first = negara->next;
+        delete negara;
+    }
+}
+
+AdrRelasi SistemKeanggotaan::cariElmRelasi(const ElmOrganisasi &organisasi, const string &kodeNegara) {
     for (AdrRelasi relasi = organisasi.relasi.first; relasi != nullptr; relasi = relasi->next) {
         if (relasi->negara->info.kodeNegara == kodeNegara) {
             return relasi;
@@ -14,8 +26,7 @@ AdrRelasi SistemKeanggotaan::cariElmRelasi(const ElmOrganisasi &organisasi,
     return nullptr;
 }
 
-void SistemKeanggotaan::tambahRelasi(ElmOrganisasi &organisasi, AdrNegara negara,
-                                     const InfoRelasi &info) {
+void SistemKeanggotaan::tambahRelasi(ElmOrganisasi &organisasi, AdrNegara negara, const InfoRelasi &info) {
     AdrRelasi relasiBaru = new ElmRelasi{negara, info, nullptr};
     if (organisasi.relasi.first == nullptr) {
         organisasi.relasi.first = relasiBaru;
@@ -54,13 +65,13 @@ void SistemKeanggotaan::hapusRelasiKeNegara(const ElmNegara *negara) {
     }
 }
 
-bool SistemKeanggotaan::tambahAnggota(const string &kodeBenua, const string &kodeOrganisasi,
-                                      const string &kodeNegara, int tahunBergabung) {
-    AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::tambahAnggota(const string &kodeOrganisasi, const string &kodeNegara,
+                                      int tahunBergabung) {
+    AdrOrganisasi organisasi = cariElmOrganisasi(kodeOrganisasi);
     if (organisasi == nullptr || tahunBergabung <= 0) {
         return false;
     }
-    AdrNegara negara = cariElmNegaraGlobal(kodeNegara);
+    AdrNegara negara = cariElmNegara(kodeNegara);
     if (negara == nullptr || cariElmRelasi(*organisasi, kodeNegara) != nullptr) {
         return false;
     }
@@ -68,9 +79,8 @@ bool SistemKeanggotaan::tambahAnggota(const string &kodeBenua, const string &kod
     return true;
 }
 
-bool SistemKeanggotaan::hapusAnggota(const string &kodeBenua, const string &kodeOrganisasi,
-                                     const string &kodeNegara) {
-    AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::hapusAnggota(const string &kodeOrganisasi, const string &kodeNegara) {
+    AdrOrganisasi organisasi = cariElmOrganisasi(kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -82,10 +92,8 @@ bool SistemKeanggotaan::hapusAnggota(const string &kodeBenua, const string &kode
     return true;
 }
 
-bool SistemKeanggotaan::cariAnggota(const string &kodeBenua, const string &kodeOrganisasi,
-                                    const string &kodeNegara, Negara &hasilNegara,
-                                    InfoRelasi &hasilRelasi) const {
-    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::cariAnggota(const string &kodeOrganisasi, const string &kodeNegara, Negara &hasilNegara, InfoRelasi &hasilRelasi) const {
+    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -98,13 +106,12 @@ bool SistemKeanggotaan::cariAnggota(const string &kodeBenua, const string &kodeO
     return true;
 }
 
-bool SistemKeanggotaan::blacklistNegara(const string &kodeBenua, const string &kodeOrganisasi,
-                                        const string &kodeNegara, const string &keterangan) {
-    AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::blacklistNegara(const string &kodeOrganisasi, const string &kodeNegara, const string &keterangan) {
+    AdrOrganisasi organisasi = cariElmOrganisasi(kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
-    AdrNegara negara = cariElmNegaraGlobal(kodeNegara);
+    AdrNegara negara = cariElmNegara(kodeNegara);
     if (negara == nullptr) {
         return false;
     }
@@ -121,9 +128,8 @@ bool SistemKeanggotaan::blacklistNegara(const string &kodeBenua, const string &k
     return true;
 }
 
-bool SistemKeanggotaan::cabutBlacklist(const string &kodeBenua, const string &kodeOrganisasi,
-                                       const string &kodeNegara) {
-    AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::cabutBlacklist(const string &kodeOrganisasi, const string &kodeNegara) {
+    AdrOrganisasi organisasi = cariElmOrganisasi(kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -135,9 +141,8 @@ bool SistemKeanggotaan::cabutBlacklist(const string &kodeBenua, const string &ko
     return true;
 }
 
-bool SistemKeanggotaan::tampilkanAnggota(const string &kodeBenua,
-                                         const string &kodeOrganisasi) const {
-    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::tampilkanAnggota(const string &kodeOrganisasi) const {
+    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -185,4 +190,17 @@ void SistemKeanggotaan::cetakAnggota(const ElmOrganisasi &organisasi) {
         }
         cout << '\n';
     }
+}
+
+void SistemKeanggotaan::tampilkanSemua() const {
+    cout << "Daftar organisasi dan keanggotaan:\n";
+    if (organisasiList.first == nullptr) {
+        cout << "Belum ada organisasi terdaftar.\n";
+    }
+    for (const ElmOrganisasi *org = organisasiList.first; org != nullptr; org = org->next) {
+        cout << '[' << org->info.kodeOrganisasi << "] " << org->info.namaOrganisasi << '\n';
+        cetakAnggota(*org);
+    }
+    cout << "\nDaftar seluruh negara:\n";
+    tampilkanNegara();
 }

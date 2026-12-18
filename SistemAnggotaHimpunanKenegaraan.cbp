@@ -37,7 +37,6 @@
             <Add option="-static" />
         </Linker>
         <Unit filename="main.cpp" />
-        <Unit filename="benua.cpp" />
         <Unit filename="negara.cpp" />
         <Unit filename="organisasi.cpp" />
         <Unit filename="keanggotaan.cpp" />
