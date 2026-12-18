@@ -4,13 +4,9 @@
 #include <iostream>
 #include <utility>
 
-using std::cout;
-using std::size_t;
-using std::string;
-using std::vector;
+using namespace std;
 
-AdrNegara SistemKeanggotaan::cariElmNegara(const ElmBenua& benua,
-                                            const string& kodeNegara) const {
+AdrNegara SistemKeanggotaan::cariElmNegara(const ElmBenua &benua, const string &kodeNegara) const {
     AdrNegara negara = cariElmNegaraGlobal(kodeNegara);
     if (negara == nullptr || negara->benuaAsal != &benua) {
         return nullptr;
@@ -18,7 +14,7 @@ AdrNegara SistemKeanggotaan::cariElmNegara(const ElmBenua& benua,
     return negara;
 }
 
-AdrNegara SistemKeanggotaan::cariElmNegaraGlobal(const string& kodeNegara) const {
+AdrNegara SistemKeanggotaan::cariElmNegaraGlobal(const string &kodeNegara) const {
     for (AdrNegara negara = negaraList.first; negara != nullptr; negara = negara->next) {
         if (negara->info.kodeNegara == kodeNegara) {
             return negara;
@@ -27,7 +23,7 @@ AdrNegara SistemKeanggotaan::cariElmNegaraGlobal(const string& kodeNegara) const
     return nullptr;
 }
 
-bool SistemKeanggotaan::tambahNegara(const string& kodeBenua, const Negara& info) {
+bool SistemKeanggotaan::tambahNegara(const string &kodeBenua, const Negara &info) {
     AdrBenua benua = cariElmBenua(kodeBenua);
     if (benua == nullptr || info.kodeNegara.empty() || info.namaNegara.empty() ||
         info.poinKontribusi < 0 || cariElmNegaraGlobal(info.kodeNegara) != nullptr) {
@@ -47,7 +43,7 @@ bool SistemKeanggotaan::tambahNegara(const string& kodeBenua, const Negara& info
     return true;
 }
 
-bool SistemKeanggotaan::hapusNegara(const string& kodeBenua, const string& kodeNegara) {
+bool SistemKeanggotaan::hapusNegara(const string &kodeBenua, const string &kodeNegara) {
     AdrBenua benua = cariElmBenua(kodeBenua);
     if (benua == nullptr) {
         return false;
@@ -73,13 +69,13 @@ bool SistemKeanggotaan::hapusNegara(const string& kodeBenua, const string& kodeN
     return true;
 }
 
-bool SistemKeanggotaan::cariNegara(const string& kodeBenua, const string& kodeNegara,
-                                  Negara& hasil) const {
-    const ElmBenua* benua = cariElmBenua(kodeBenua);
+bool SistemKeanggotaan::cariNegara(const string &kodeBenua, const string &kodeNegara,
+                                   Negara &hasil) const {
+    const ElmBenua *benua = cariElmBenua(kodeBenua);
     if (benua == nullptr) {
         return false;
     }
-    const ElmNegara* negara = cariElmNegara(*benua, kodeNegara);
+    const ElmNegara *negara = cariElmNegara(*benua, kodeNegara);
     if (negara == nullptr) {
         return false;
     }
@@ -87,9 +83,9 @@ bool SistemKeanggotaan::cariNegara(const string& kodeBenua, const string& kodeNe
     return true;
 }
 
-bool SistemKeanggotaan::cariNegaraGlobal(const string& kodeNegara, Negara& hasil,
-                                        Benua& asalBenua) const {
-    const ElmNegara* negara = cariElmNegaraGlobal(kodeNegara);
+bool SistemKeanggotaan::cariNegaraGlobal(const string &kodeNegara, Negara &hasil,
+                                         Benua &asalBenua) const {
+    const ElmNegara *negara = cariElmNegaraGlobal(kodeNegara);
     if (negara == nullptr) {
         return false;
     }
@@ -98,8 +94,8 @@ bool SistemKeanggotaan::cariNegaraGlobal(const string& kodeNegara, Negara& hasil
     return true;
 }
 
-bool SistemKeanggotaan::ubahPoinKontribusi(const string& kodeBenua, const string& kodeNegara,
-                                          int poinBaru) {
+bool SistemKeanggotaan::ubahPoinKontribusi(const string &kodeBenua, const string &kodeNegara,
+                                           int poinBaru) {
     AdrBenua benua = cariElmBenua(kodeBenua);
     if (benua == nullptr || poinBaru < 0) {
         return false;
@@ -112,8 +108,8 @@ bool SistemKeanggotaan::ubahPoinKontribusi(const string& kodeBenua, const string
     return true;
 }
 
-bool SistemKeanggotaan::tampilkanNegara(const string& kodeBenua) const {
-    const ElmBenua* benua = cariElmBenua(kodeBenua);
+bool SistemKeanggotaan::tampilkanNegara(const string &kodeBenua) const {
+    const ElmBenua *benua = cariElmBenua(kodeBenua);
     if (benua == nullptr) {
         return false;
     }
@@ -121,10 +117,9 @@ bool SistemKeanggotaan::tampilkanNegara(const string& kodeBenua) const {
     return true;
 }
 
-void SistemKeanggotaan::cetakNegara(const ElmBenua& benua) const {
+void SistemKeanggotaan::cetakNegara(const ElmBenua &benua) const {
     bool adaNegara = false;
-    for (const ElmNegara* negara = negaraList.first;
-         negara != nullptr; negara = negara->next) {
+    for (const ElmNegara *negara = negaraList.first; negara != nullptr; negara = negara->next) {
         if (negara->benuaAsal == &benua) {
             cout << "    - [" << negara->info.kodeNegara << "] " << negara->info.namaNegara
                  << " | Poin kontribusi: " << negara->info.poinKontribusi << '\n';
@@ -138,16 +133,15 @@ void SistemKeanggotaan::cetakNegara(const ElmBenua& benua) const {
 
 vector<PeringkatNegara> SistemKeanggotaan::daftarNegaraTeraktif() const {
     vector<PeringkatNegara> daftar;
-    for (const ElmNegara* negara = negaraList.first; negara != nullptr; negara = negara->next) {
+    for (const ElmNegara *negara = negaraList.first; negara != nullptr; negara = negara->next) {
         daftar.push_back({negara->info, negara->benuaAsal->info});
     }
 
-    // Selection sort: pilih poin tertinggi, lalu kode terkecil jika poin sama.
     for (size_t i = 0; i + 1 < daftar.size(); ++i) {
         size_t indeksTerbaik = i;
         for (size_t j = i + 1; j < daftar.size(); ++j) {
-            const Negara& calon = daftar[j].negara;
-            const Negara& terbaik = daftar[indeksTerbaik].negara;
+            const Negara &calon = daftar[j].negara;
+            const Negara &terbaik = daftar[indeksTerbaik].negara;
             if (calon.poinKontribusi > terbaik.poinKontribusi ||
                 (calon.poinKontribusi == terbaik.poinKontribusi &&
                  calon.kodeNegara < terbaik.kodeNegara)) {
@@ -155,7 +149,7 @@ vector<PeringkatNegara> SistemKeanggotaan::daftarNegaraTeraktif() const {
             }
         }
         if (indeksTerbaik != i) {
-            std::swap(daftar[i], daftar[indeksTerbaik]);
+            swap(daftar[i], daftar[indeksTerbaik]);
         }
     }
     return daftar;
@@ -170,9 +164,9 @@ void SistemKeanggotaan::tampilkanNegaraTeraktif() const {
 
     cout << "Peringkat Negara Ter-aktif:\n";
     for (size_t i = 0; i < daftar.size(); ++i) {
-        const PeringkatNegara& item = daftar[i];
-        cout << (i + 1) << ". [" << item.negara.kodeNegara << "] "
-             << item.negara.namaNegara << " (" << item.benua.namaBenua << ")"
+        const PeringkatNegara &item = daftar[i];
+        cout << (i + 1) << ". [" << item.negara.kodeNegara << "] " << item.negara.namaNegara << " ("
+             << item.benua.namaBenua << ")"
              << " | Poin kontribusi: " << item.negara.poinKontribusi << '\n';
     }
 }

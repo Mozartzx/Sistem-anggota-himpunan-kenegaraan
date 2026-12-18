@@ -2,8 +2,7 @@
 
 #include <iostream>
 
-using std::cout;
-using std::string;
+using namespace std;
 
 SistemKeanggotaan::~SistemKeanggotaan() {
     while (organisasiList.first != nullptr) {
@@ -23,7 +22,7 @@ SistemKeanggotaan::~SistemKeanggotaan() {
     }
 }
 
-AdrBenua SistemKeanggotaan::cariElmBenua(const string& kodeBenua) const {
+AdrBenua SistemKeanggotaan::cariElmBenua(const string &kodeBenua) const {
     for (AdrBenua benua = benuaList.first; benua != nullptr; benua = benua->next) {
         if (benua->info.kodeBenua == kodeBenua) {
             return benua;
@@ -32,9 +31,8 @@ AdrBenua SistemKeanggotaan::cariElmBenua(const string& kodeBenua) const {
     return nullptr;
 }
 
-bool SistemKeanggotaan::tambahBenua(const Benua& info) {
-    if (info.kodeBenua.empty() || info.namaBenua.empty() ||
-        cariElmBenua(info.kodeBenua) != nullptr) {
+bool SistemKeanggotaan::tambahBenua(const Benua &info) {
+    if (info.kodeBenua.empty() || info.namaBenua.empty() || cariElmBenua(info.kodeBenua) != nullptr) {
         return false;
     }
 
@@ -51,7 +49,7 @@ bool SistemKeanggotaan::tambahBenua(const Benua& info) {
     return true;
 }
 
-bool SistemKeanggotaan::hapusBenua(const string& kodeBenua) {
+bool SistemKeanggotaan::hapusBenua(const string &kodeBenua) {
     AdrBenua sebelum = nullptr;
     AdrBenua benua = benuaList.first;
     while (benua != nullptr && benua->info.kodeBenua != kodeBenua) {
@@ -98,8 +96,8 @@ void SistemKeanggotaan::bebaskanBenua(AdrBenua benua) {
     delete benua;
 }
 
-bool SistemKeanggotaan::cariBenua(const string& kodeBenua, Benua& hasil) const {
-    const ElmBenua* benua = cariElmBenua(kodeBenua);
+bool SistemKeanggotaan::cariBenua(const string &kodeBenua, Benua &hasil) const {
+    const ElmBenua *benua = cariElmBenua(kodeBenua);
     if (benua == nullptr) {
         return false;
     }
@@ -112,7 +110,7 @@ void SistemKeanggotaan::tampilkanBenua() const {
         cout << "Belum ada benua.\n";
         return;
     }
-    for (const ElmBenua* benua = benuaList.first; benua != nullptr; benua = benua->next) {
+    for (const ElmBenua *benua = benuaList.first; benua != nullptr; benua = benua->next) {
         cout << '[' << benua->info.kodeBenua << "] " << benua->info.namaBenua << '\n';
     }
 }
@@ -122,7 +120,7 @@ void SistemKeanggotaan::tampilkanSemua() const {
         tampilkanBenua();
     }
 
-    for (const ElmBenua* benua = benuaList.first; benua != nullptr; benua = benua->next) {
+    for (const ElmBenua *benua = benuaList.first; benua != nullptr; benua = benua->next) {
         cout << '[' << benua->info.kodeBenua << "] " << benua->info.namaBenua << '\n';
         cout << "  Daftar negara (anggota benua):\n";
         cetakNegara(*benua);
@@ -131,9 +129,9 @@ void SistemKeanggotaan::tampilkanSemua() const {
         if (benua->rujukanOrg.first == nullptr) {
             cout << "    Belum ada rujukan organisasi.\n";
         }
-        for (const OrganizationRefNode* rujukan = benua->rujukanOrg.first;
-             rujukan != nullptr; rujukan = rujukan->next) {
-            const ElmOrganisasi* organisasi = rujukan->organisasi;
+        for (const OrganizationRefNode *rujukan = benua->rujukanOrg.first; rujukan != nullptr;
+             rujukan = rujukan->next) {
+            const ElmOrganisasi *organisasi = rujukan->organisasi;
             cout << "    [" << organisasi->info.kodeOrganisasi << "] "
                  << organisasi->info.namaOrganisasi << '\n';
             cetakAnggota(*organisasi);

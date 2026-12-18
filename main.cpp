@@ -5,17 +5,11 @@
 #include <string>
 #include <string_view>
 
-using std::cin;
-using std::cout;
-using std::flush;
-using std::istream;
-using std::istringstream;
-using std::string;
-using std::string_view;
+using namespace std;
 
 namespace {
 
-string trimTeks(const string& teks) {
+string trimTeks(const string &teks) {
     const auto awal = teks.find_first_not_of(" \t\r");
     if (awal == string::npos) {
         return "";
@@ -23,7 +17,7 @@ string trimTeks(const string& teks) {
     return teks.substr(awal, teks.find_last_not_of(" \t\r") - awal + 1);
 }
 
-bool bacaTeks(istream& in, const char* label, string& hasil) {
+bool bacaTeks(istream &in, const char *label, string &hasil) {
     while (true) {
         cout << label << ": " << flush;
         if (!getline(in, hasil)) {
@@ -37,7 +31,7 @@ bool bacaTeks(istream& in, const char* label, string& hasil) {
     }
 }
 
-bool bacaTeksOpsional(istream& in, const char* label, string& hasil) {
+bool bacaTeksOpsional(istream &in, const char *label, string &hasil) {
     cout << label << ": " << flush;
     if (!getline(in, hasil)) {
         return false;
@@ -46,7 +40,7 @@ bool bacaTeksOpsional(istream& in, const char* label, string& hasil) {
     return true;
 }
 
-bool bacaAngka(istream& in, const char* label, int& hasil) {
+bool bacaAngka(istream &in, const char *label, int &hasil) {
     string teks;
     while (bacaTeks(in, label, teks)) {
         istringstream parser(teks);
@@ -64,35 +58,35 @@ void tampilkanMenu() {
          << " 1. Tambah benua\n"
          << " 2. Hapus benua\n"
          << " 3. Cari benua\n"
-         << " 4. Tampilkan semua benua\n"
+         << " 4. Tampilkan semua benua\n\n"
          << "=== MENU NEGARA (Anggota Benua) ===\n"
          << " 5. Tambah negara ke benua\n"
          << " 6. Hapus negara dari benua\n"
          << " 7. Cari negara di benua\n"
          << " 8. Tampilkan negara di suatu benua\n"
-         << " 9. Ubah poin kontribusi negara\n"
+         << " 9. Ubah poin kontribusi negara\n\n"
          << "=== MENU ORGANISASI DAN RUJUKAN ===\n"
          << "10. Daftarkan organisasi dan rujukan awal\n"
          << "11. Hapus organisasi dari sistem\n"
          << "12. Cari organisasi di benua\n"
-         << "13. Tampilkan organisasi di suatu benua\n"
+         << "13. Tampilkan organisasi di suatu benua\n\n"
          << "=== MENU KEANGGOTAAN & BLACKLIST ===\n"
          << "14. Tambah anggota ke organisasi\n"
          << "15. Hapus anggota dari organisasi\n"
          << "16. Cari negara dalam organisasi\n"
          << "17. Tampilkan anggota & blacklist organisasi\n"
          << "18. Blacklist negara dari organisasi\n"
-         << "19. Cabut blacklist negara dari organisasi\n"
+         << "19. Cabut blacklist negara dari organisasi\n\n"
          << "=== RINGKASAN & PERINGKAT ===\n"
          << "20. Tampilkan seluruh struktur (Benua -> Organisasi -> Negara)\n"
          << "21. Tampilkan daftar negara ter-aktif (sorting poin kontribusi)\n"
          << "22. Hubungkan organisasi yang sudah terdaftar ke benua\n"
          << "23. Lepas rujukan organisasi dari benua\n"
          << "24. Tampilkan daftar organisasi master\n"
-         << " 0. Keluar\n";
+         << " 0. Keluar\n\n";
 }
 
-bool menuBenua(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+bool menuBenua(SistemKeanggotaan &sistem, int pilihan, istream &in) {
     if (pilihan == 4) {
         sistem.tampilkanBenua();
         return true;
@@ -108,20 +102,18 @@ bool menuBenua(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             if (!bacaTeks(in, "Nama benua", benua.namaBenua)) {
                 return false;
             }
-            cout << (sistem.tambahBenua(benua)
-                         ? "Benua ditambahkan.\n"
-                         : "Kode benua sudah terdaftar.\n");
+            cout << (sistem.tambahBenua(benua) ? "Benua ditambahkan.\n"
+                                               : "Kode benua sudah terdaftar.\n");
             return true;
         }
         case 2:
-            cout << (sistem.hapusBenua(benua.kodeBenua)
-                         ? "Benua, negara asalnya, dan rujukan benua dihapus. Organisasi master tetap ada.\n"
-                         : "Benua tidak ditemukan.\n");
+            cout << (sistem.hapusBenua(benua.kodeBenua) ? "Benua, negara asalnya, dan rujukan benua "
+                                                          "dihapus. Organisasi master tetap ada.\n"
+                                                        : "Benua tidak ditemukan.\n");
             return true;
         case 3:
             if (sistem.cariBenua(benua.kodeBenua, benua)) {
-                cout << "Benua ditemukan: [" << benua.kodeBenua << "] "
-                     << benua.namaBenua << '\n';
+                cout << "Benua ditemukan: [" << benua.kodeBenua << "] " << benua.namaBenua << '\n';
             } else {
                 cout << "Benua tidak ditemukan.\n";
             }
@@ -131,7 +123,7 @@ bool menuBenua(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     }
 }
 
-bool menuNegara(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+bool menuNegara(SistemKeanggotaan &sistem, int pilihan, istream &in) {
     Benua benua;
     if (!bacaTeks(in, "Kode benua", benua.kodeBenua)) {
         return false;
@@ -174,8 +166,7 @@ bool menuNegara(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             return true;
         case 7:
             if (sistem.cariNegara(benua.kodeBenua, negara.kodeNegara, negara)) {
-                cout << "Negara ditemukan: [" << negara.kodeNegara << "] "
-                     << negara.namaNegara
+                cout << "Negara ditemukan: [" << negara.kodeNegara << "] " << negara.namaNegara
                      << " | Poin kontribusi: " << negara.poinKontribusi << '\n';
             } else {
                 cout << "Negara tidak ditemukan di benua ini.\n";
@@ -189,8 +180,7 @@ bool menuNegara(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             if (poinBaru < 0) {
                 cout << "Poin kontribusi tidak boleh negatif.\n";
             } else {
-                cout << (sistem.ubahPoinKontribusi(benua.kodeBenua,
-                                                   negara.kodeNegara, poinBaru)
+                cout << (sistem.ubahPoinKontribusi(benua.kodeBenua, negara.kodeNegara, poinBaru)
                              ? "Poin kontribusi diperbarui.\n"
                              : "Negara tidak ditemukan di benua ini.\n");
             }
@@ -201,7 +191,7 @@ bool menuNegara(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     }
 }
 
-bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+bool menuOrganisasi(SistemKeanggotaan &sistem, int pilihan, istream &in) {
     if (pilihan == 11) {
         string kodeOrganisasi;
         if (!bacaTeks(in, "Kode organisasi yang akan dihapus dari seluruh sistem", kodeOrganisasi)) {
@@ -239,7 +229,8 @@ bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             }
             cout << (sistem.tambahOrganisasi(benua.kodeBenua, org)
                          ? "Organisasi terdaftar dan benua merujuk ke organisasi tersebut.\n"
-                         : "Kode organisasi sudah terdaftar. Gunakan menu 22 untuk menambah rujukan.\n");
+                         : "Kode organisasi sudah terdaftar. Gunakan menu 22 untuk menambah "
+                           "rujukan.\n");
             return true;
         }
         case 22:
@@ -254,8 +245,8 @@ bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             return true;
         case 12:
             if (sistem.cariOrganisasi(benua.kodeBenua, org.kodeOrganisasi, org)) {
-                cout << "Organisasi ditemukan: [" << org.kodeOrganisasi << "] "
-                     << org.namaOrganisasi << '\n';
+                cout << "Organisasi ditemukan: [" << org.kodeOrganisasi << "] " << org.namaOrganisasi
+                     << '\n';
             } else {
                 cout << "Organisasi tidak ditemukan di benua ini.\n";
             }
@@ -265,7 +256,7 @@ bool menuOrganisasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     }
 }
 
-bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+bool menuRelasi(SistemKeanggotaan &sistem, int pilihan, istream &in) {
     Benua benua;
     if (!bacaTeks(in, "Kode benua", benua.kodeBenua)) {
         return false;
@@ -285,8 +276,8 @@ bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     }
 
     if (pilihan == 17) {
-        cout << '[' << benua.kodeBenua << " -> " << org.kodeOrganisasi << "] "
-             << org.namaOrganisasi << '\n';
+        cout << '[' << benua.kodeBenua << " -> " << org.kodeOrganisasi << "] " << org.namaOrganisasi
+             << '\n';
         sistem.tampilkanAnggota(benua.kodeBenua, org.kodeOrganisasi);
         return true;
     }
@@ -313,15 +304,13 @@ bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
                 cout << "Tahun bergabung harus lebih dari nol.\n";
                 return true;
             }
-            if (sistem.tambahAnggota(benua.kodeBenua, org.kodeOrganisasi,
-                                     kodeNegara, tahun)) {
+            if (sistem.tambahAnggota(benua.kodeBenua, org.kodeOrganisasi, kodeNegara, tahun)) {
                 cout << "Anggota [" << negaraTerdaftar.kodeNegara << "] "
-                     << negaraTerdaftar.namaNegara
-                     << " ditambahkan ke organisasi.\n";
+                     << negaraTerdaftar.namaNegara << " ditambahkan ke organisasi.\n";
             } else {
                 InfoRelasi relasiAda;
-                if (sistem.cariAnggota(benua.kodeBenua, org.kodeOrganisasi,
-                                       kodeNegara, negaraTerdaftar, relasiAda) &&
+                if (sistem.cariAnggota(benua.kodeBenua, org.kodeOrganisasi, kodeNegara,
+                                       negaraTerdaftar, relasiAda) &&
                     relasiAda.diblacklist) {
                     cout << "Negara sedang masuk daftar blacklist organisasi ini.\n";
                 } else {
@@ -331,29 +320,26 @@ bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
             return true;
         }
         case 15:
-            cout << (sistem.hapusAnggota(benua.kodeBenua, org.kodeOrganisasi,
-                                         kodeNegara)
+            cout << (sistem.hapusAnggota(benua.kodeBenua, org.kodeOrganisasi, kodeNegara)
                          ? "Anggota dihapus dari organisasi.\n"
                          : "Anggota aktif tidak ditemukan pada organisasi ini.\n");
             return true;
         case 16: {
             Negara hasilNegara;
             InfoRelasi hasilRelasi;
-            if (!sistem.cariAnggota(benua.kodeBenua, org.kodeOrganisasi,
-                                    kodeNegara, hasilNegara, hasilRelasi)) {
+            if (!sistem.cariAnggota(benua.kodeBenua, org.kodeOrganisasi, kodeNegara, hasilNegara,
+                                    hasilRelasi)) {
                 cout << "Negara tidak ditemukan pada organisasi ini.\n";
             } else if (hasilRelasi.diblacklist) {
                 cout << "Status: BLACKLIST | [" << hasilNegara.kodeNegara << "] "
-                     << hasilNegara.namaNegara
-                     << " | Poin: " << hasilNegara.poinKontribusi;
+                     << hasilNegara.namaNegara << " | Poin: " << hasilNegara.poinKontribusi;
                 if (!hasilRelasi.keterangan.empty()) {
                     cout << " | Keterangan: " << hasilRelasi.keterangan;
                 }
                 cout << '\n';
             } else {
                 cout << "Status: AKTIF | [" << hasilNegara.kodeNegara << "] "
-                     << hasilNegara.namaNegara
-                     << " | Tahun bergabung: " << hasilRelasi.tahunBergabung
+                     << hasilNegara.namaNegara << " | Tahun bergabung: " << hasilRelasi.tahunBergabung
                      << " | Poin: " << hasilNegara.poinKontribusi << '\n';
             }
             return true;
@@ -366,19 +352,17 @@ bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
                 return true;
             }
             string keterangan;
-            if (!bacaTeksOpsional(in, "Keterangan blacklist (opsional)",
-                                  keterangan)) {
+            if (!bacaTeksOpsional(in, "Keterangan blacklist (opsional)", keterangan)) {
                 return false;
             }
-            cout << (sistem.blacklistNegara(benua.kodeBenua, org.kodeOrganisasi,
-                                            kodeNegara, keterangan)
+            cout << (sistem.blacklistNegara(benua.kodeBenua, org.kodeOrganisasi, kodeNegara,
+                                            keterangan)
                          ? "Negara dimasukkan ke daftar blacklist organisasi.\n"
                          : "Negara sudah berada dalam daftar blacklist organisasi ini.\n");
             return true;
         }
         case 19:
-            cout << (sistem.cabutBlacklist(benua.kodeBenua, org.kodeOrganisasi,
-                                           kodeNegara)
+            cout << (sistem.cabutBlacklist(benua.kodeBenua, org.kodeOrganisasi, kodeNegara)
                          ? "Status blacklist negara dicabut.\n"
                          : "Negara tidak berada dalam daftar blacklist organisasi ini.\n");
             return true;
@@ -387,7 +371,7 @@ bool menuRelasi(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     }
 }
 
-void isiDataContoh(SistemKeanggotaan& sistem) {
+void isiDataContoh(SistemKeanggotaan &sistem) {
     sistem.tambahBenua({"ASIA", "Asia"});
     sistem.tambahBenua({"AMERIKA", "Amerika"});
     sistem.tambahBenua({"EROPA", "Eropa"});
@@ -454,7 +438,7 @@ void isiDataContoh(SistemKeanggotaan& sistem) {
     sistem.tambahAnggota("AFRIKA", "UA", "ZAF", 2002);
 }
 
-bool prosesPilihan(SistemKeanggotaan& sistem, int pilihan, istream& in) {
+bool prosesPilihan(SistemKeanggotaan &sistem, int pilihan, istream &in) {
     switch (pilihan) {
         case 0:
             return false;
@@ -498,9 +482,9 @@ bool prosesPilihan(SistemKeanggotaan& sistem, int pilihan, istream& in) {
     }
 }
 
-} // namespace
+}
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
     if (argc > 2 || (argc == 2 && string_view{argv[1]} != "--demo")) {
         cout << "Penggunaan: kenegaraan [--demo]\n";
         return 1;
@@ -510,7 +494,7 @@ int main(int argc, char* argv[]) {
     cout << "Sistem Anggota Himpunan Kenegaraan\n";
     if (argc == 2) {
         isiDataContoh(sistem);
-        cout << "Data demo dimuat.\n";
+        cout << "Pake data demo.\n";
     }
 
     bool berjalan = true;

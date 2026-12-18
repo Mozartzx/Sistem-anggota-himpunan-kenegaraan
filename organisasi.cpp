@@ -3,11 +3,9 @@
 #include <iostream>
 #include <memory>
 
-using std::cout;
-using std::string;
-using std::unique_ptr;
+using namespace std;
 
-AdrOrganisasi SistemKeanggotaan::cariElmOrganisasiGlobal(const string& kodeOrganisasi) const {
+AdrOrganisasi SistemKeanggotaan::cariElmOrganisasiGlobal(const string &kodeOrganisasi) const {
     for (AdrOrganisasi org = organisasiList.first; org != nullptr; org = org->next) {
         if (org->info.kodeOrganisasi == kodeOrganisasi) {
             return org;
@@ -16,8 +14,8 @@ AdrOrganisasi SistemKeanggotaan::cariElmOrganisasiGlobal(const string& kodeOrgan
     return nullptr;
 }
 
-AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const ElmBenua& benua,
-                                                   const string& kodeOrganisasi) {
+AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const ElmBenua &benua,
+                                                   const string &kodeOrganisasi) {
     for (AdrRujukanOrg r = benua.rujukanOrg.first; r != nullptr; r = r->next) {
         if (r->organisasi->info.kodeOrganisasi == kodeOrganisasi) {
             return r->organisasi;
@@ -26,16 +24,16 @@ AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const ElmBenua& benua,
     return nullptr;
 }
 
-AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const string& kodeBenua,
-                                                   const string& kodeOrganisasi) const {
-    const ElmBenua* benua = cariElmBenua(kodeBenua);
+AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const string &kodeBenua,
+                                                   const string &kodeOrganisasi) const {
+    const ElmBenua *benua = cariElmBenua(kodeBenua);
     if (benua == nullptr) {
         return nullptr;
     }
     return cariElmOrganisasi(*benua, kodeOrganisasi);
 }
 
-void SistemKeanggotaan::sambungkanRujukan(ElmBenua& benua, AdrOrganisasi organisasi) {
+void SistemKeanggotaan::sambungkanRujukan(ElmBenua &benua, AdrOrganisasi organisasi) {
     AdrRujukanOrg rujukanBaru = new OrganizationRefNode{organisasi, nullptr};
     if (benua.rujukanOrg.first == nullptr) {
         benua.rujukanOrg.first = rujukanBaru;
@@ -48,7 +46,7 @@ void SistemKeanggotaan::sambungkanRujukan(ElmBenua& benua, AdrOrganisasi organis
     terakhir->next = rujukanBaru;
 }
 
-bool SistemKeanggotaan::lepasRujukan(ElmBenua& benua, const ElmOrganisasi* organisasi) {
+bool SistemKeanggotaan::lepasRujukan(ElmBenua &benua, const ElmOrganisasi *organisasi) {
     AdrRujukanOrg sebelum = nullptr;
     AdrRujukanOrg rujukan = benua.rujukanOrg.first;
     while (rujukan != nullptr && rujukan->organisasi != organisasi) {
@@ -67,7 +65,7 @@ bool SistemKeanggotaan::lepasRujukan(ElmBenua& benua, const ElmOrganisasi* organ
     return true;
 }
 
-bool SistemKeanggotaan::tambahOrganisasi(const string& kodeBenua, const Organisasi& info) {
+bool SistemKeanggotaan::tambahOrganisasi(const string &kodeBenua, const Organisasi &info) {
     AdrBenua benua = cariElmBenua(kodeBenua);
     if (benua == nullptr || info.kodeOrganisasi.empty() || info.namaOrganisasi.empty() ||
         cariElmOrganisasiGlobal(info.kodeOrganisasi) != nullptr) {
@@ -88,8 +86,8 @@ bool SistemKeanggotaan::tambahOrganisasi(const string& kodeBenua, const Organisa
     return true;
 }
 
-bool SistemKeanggotaan::tambahRujukanOrganisasi(const string& kodeBenua,
-                                               const string& kodeOrganisasi) {
+bool SistemKeanggotaan::tambahRujukanOrganisasi(const string &kodeBenua,
+                                                const string &kodeOrganisasi) {
     AdrBenua benua = cariElmBenua(kodeBenua);
     AdrOrganisasi organisasi = cariElmOrganisasiGlobal(kodeOrganisasi);
     if (benua == nullptr || organisasi == nullptr ||
@@ -100,14 +98,14 @@ bool SistemKeanggotaan::tambahRujukanOrganisasi(const string& kodeBenua,
     return true;
 }
 
-bool SistemKeanggotaan::hapusRujukanOrganisasi(const string& kodeBenua,
-                                              const string& kodeOrganisasi) {
+bool SistemKeanggotaan::hapusRujukanOrganisasi(const string &kodeBenua,
+                                               const string &kodeOrganisasi) {
     AdrBenua benua = cariElmBenua(kodeBenua);
-    const ElmOrganisasi* organisasi = cariElmOrganisasiGlobal(kodeOrganisasi);
+    const ElmOrganisasi *organisasi = cariElmOrganisasiGlobal(kodeOrganisasi);
     return benua != nullptr && organisasi != nullptr && lepasRujukan(*benua, organisasi);
 }
 
-bool SistemKeanggotaan::hapusOrganisasi(const string& kodeOrganisasi) {
+bool SistemKeanggotaan::hapusOrganisasi(const string &kodeOrganisasi) {
     AdrOrganisasi sebelum = nullptr;
     AdrOrganisasi organisasi = organisasiList.first;
     while (organisasi != nullptr && organisasi->info.kodeOrganisasi != kodeOrganisasi) {
@@ -138,9 +136,9 @@ void SistemKeanggotaan::bebaskanOrganisasi(AdrOrganisasi organisasi) {
     delete organisasi;
 }
 
-bool SistemKeanggotaan::cariOrganisasi(const string& kodeBenua, const string& kodeOrganisasi,
-                                      Organisasi& hasil) const {
-    const ElmOrganisasi* organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::cariOrganisasi(const string &kodeBenua, const string &kodeOrganisasi,
+                                       Organisasi &hasil) const {
+    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -148,16 +146,16 @@ bool SistemKeanggotaan::cariOrganisasi(const string& kodeBenua, const string& ko
     return true;
 }
 
-bool SistemKeanggotaan::tampilkanOrganisasi(const string& kodeBenua) const {
-    const ElmBenua* benua = cariElmBenua(kodeBenua);
+bool SistemKeanggotaan::tampilkanOrganisasi(const string &kodeBenua) const {
+    const ElmBenua *benua = cariElmBenua(kodeBenua);
     if (benua == nullptr) {
         return false;
     }
     if (benua->rujukanOrg.first == nullptr) {
         cout << "  Belum ada rujukan organisasi di benua ini.\n";
     }
-    for (const OrganizationRefNode* r = benua->rujukanOrg.first; r != nullptr; r = r->next) {
-        const Organisasi& info = r->organisasi->info;
+    for (const OrganizationRefNode *r = benua->rujukanOrg.first; r != nullptr; r = r->next) {
+        const Organisasi &info = r->organisasi->info;
         cout << "  [" << info.kodeOrganisasi << "] " << info.namaOrganisasi << '\n';
     }
     return true;
@@ -167,7 +165,7 @@ void SistemKeanggotaan::tampilkanOrganisasiGlobal() const {
     if (organisasiList.first == nullptr) {
         cout << "Belum ada organisasi terdaftar.\n";
     }
-    for (const ElmOrganisasi* org = organisasiList.first; org != nullptr; org = org->next) {
+    for (const ElmOrganisasi *org = organisasiList.first; org != nullptr; org = org->next) {
         cout << '[' << org->info.kodeOrganisasi << "] " << org->info.namaOrganisasi << '\n';
     }
 }

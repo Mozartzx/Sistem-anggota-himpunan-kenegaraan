@@ -2,11 +2,10 @@
 
 #include <iostream>
 
-using std::cout;
-using std::string;
+using namespace std;
 
-AdrRelasi SistemKeanggotaan::cariElmRelasi(const ElmOrganisasi& organisasi,
-                                          const string& kodeNegara) {
+AdrRelasi SistemKeanggotaan::cariElmRelasi(const ElmOrganisasi &organisasi,
+                                           const string &kodeNegara) {
     for (AdrRelasi relasi = organisasi.relasi.first; relasi != nullptr; relasi = relasi->next) {
         if (relasi->negara->info.kodeNegara == kodeNegara) {
             return relasi;
@@ -15,8 +14,8 @@ AdrRelasi SistemKeanggotaan::cariElmRelasi(const ElmOrganisasi& organisasi,
     return nullptr;
 }
 
-void SistemKeanggotaan::tambahRelasi(ElmOrganisasi& organisasi, AdrNegara negara,
-                                    const InfoRelasi& info) {
+void SistemKeanggotaan::tambahRelasi(ElmOrganisasi &organisasi, AdrNegara negara,
+                                     const InfoRelasi &info) {
     AdrRelasi relasiBaru = new ElmRelasi{negara, info, nullptr};
     if (organisasi.relasi.first == nullptr) {
         organisasi.relasi.first = relasiBaru;
@@ -29,7 +28,7 @@ void SistemKeanggotaan::tambahRelasi(ElmOrganisasi& organisasi, AdrNegara negara
     }
 }
 
-void SistemKeanggotaan::hapusRelasi(ElmOrganisasi& organisasi, const ElmNegara* negara) {
+void SistemKeanggotaan::hapusRelasi(ElmOrganisasi &organisasi, const ElmNegara *negara) {
     AdrRelasi sebelum = nullptr;
     AdrRelasi relasi = organisasi.relasi.first;
     while (relasi != nullptr && relasi->negara != negara) {
@@ -48,15 +47,15 @@ void SistemKeanggotaan::hapusRelasi(ElmOrganisasi& organisasi, const ElmNegara* 
     delete relasi;
 }
 
-void SistemKeanggotaan::hapusRelasiKeNegara(const ElmNegara* negara) {
-    for (AdrOrganisasi organisasi = organisasiList.first;
-         organisasi != nullptr; organisasi = organisasi->next) {
+void SistemKeanggotaan::hapusRelasiKeNegara(const ElmNegara *negara) {
+    for (AdrOrganisasi organisasi = organisasiList.first; organisasi != nullptr;
+         organisasi = organisasi->next) {
         hapusRelasi(*organisasi, negara);
     }
 }
 
-bool SistemKeanggotaan::tambahAnggota(const string& kodeBenua, const string& kodeOrganisasi,
-                                     const string& kodeNegara, int tahunBergabung) {
+bool SistemKeanggotaan::tambahAnggota(const string &kodeBenua, const string &kodeOrganisasi,
+                                      const string &kodeNegara, int tahunBergabung) {
     AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr || tahunBergabung <= 0) {
         return false;
@@ -69,8 +68,8 @@ bool SistemKeanggotaan::tambahAnggota(const string& kodeBenua, const string& kod
     return true;
 }
 
-bool SistemKeanggotaan::hapusAnggota(const string& kodeBenua, const string& kodeOrganisasi,
-                                    const string& kodeNegara) {
+bool SistemKeanggotaan::hapusAnggota(const string &kodeBenua, const string &kodeOrganisasi,
+                                     const string &kodeNegara) {
     AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
@@ -83,14 +82,14 @@ bool SistemKeanggotaan::hapusAnggota(const string& kodeBenua, const string& kode
     return true;
 }
 
-bool SistemKeanggotaan::cariAnggota(const string& kodeBenua, const string& kodeOrganisasi,
-                                   const string& kodeNegara, Negara& hasilNegara,
-                                   InfoRelasi& hasilRelasi) const {
-    const ElmOrganisasi* organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::cariAnggota(const string &kodeBenua, const string &kodeOrganisasi,
+                                    const string &kodeNegara, Negara &hasilNegara,
+                                    InfoRelasi &hasilRelasi) const {
+    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
-    const ElmRelasi* relasi = cariElmRelasi(*organisasi, kodeNegara);
+    const ElmRelasi *relasi = cariElmRelasi(*organisasi, kodeNegara);
     if (relasi == nullptr) {
         return false;
     }
@@ -99,8 +98,8 @@ bool SistemKeanggotaan::cariAnggota(const string& kodeBenua, const string& kodeO
     return true;
 }
 
-bool SistemKeanggotaan::blacklistNegara(const string& kodeBenua, const string& kodeOrganisasi,
-                                       const string& kodeNegara, const string& keterangan) {
+bool SistemKeanggotaan::blacklistNegara(const string &kodeBenua, const string &kodeOrganisasi,
+                                        const string &kodeNegara, const string &keterangan) {
     AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
@@ -122,8 +121,8 @@ bool SistemKeanggotaan::blacklistNegara(const string& kodeBenua, const string& k
     return true;
 }
 
-bool SistemKeanggotaan::cabutBlacklist(const string& kodeBenua, const string& kodeOrganisasi,
-                                      const string& kodeNegara) {
+bool SistemKeanggotaan::cabutBlacklist(const string &kodeBenua, const string &kodeOrganisasi,
+                                       const string &kodeNegara) {
     AdrOrganisasi organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
@@ -136,9 +135,9 @@ bool SistemKeanggotaan::cabutBlacklist(const string& kodeBenua, const string& ko
     return true;
 }
 
-bool SistemKeanggotaan::tampilkanAnggota(const string& kodeBenua,
-                                        const string& kodeOrganisasi) const {
-    const ElmOrganisasi* organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
+bool SistemKeanggotaan::tampilkanAnggota(const string &kodeBenua,
+                                         const string &kodeOrganisasi) const {
+    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeBenua, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -146,7 +145,7 @@ bool SistemKeanggotaan::tampilkanAnggota(const string& kodeBenua,
     return true;
 }
 
-void SistemKeanggotaan::cetakAnggota(const ElmOrganisasi& organisasi) {
+void SistemKeanggotaan::cetakAnggota(const ElmOrganisasi &organisasi) {
     if (organisasi.relasi.first == nullptr) {
         cout << "    Belum ada anggota maupun daftar blacklist.\n";
         return;
@@ -154,10 +153,10 @@ void SistemKeanggotaan::cetakAnggota(const ElmOrganisasi& organisasi) {
 
     cout << "    Anggota aktif:\n";
     bool adaAnggota = false;
-    for (const ElmRelasi* relasi = organisasi.relasi.first;
-         relasi != nullptr; relasi = relasi->next) {
+    for (const ElmRelasi *relasi = organisasi.relasi.first; relasi != nullptr;
+         relasi = relasi->next) {
         if (!relasi->info.diblacklist) {
-            const Negara& negara = relasi->negara->info;
+            const Negara &negara = relasi->negara->info;
             cout << "      - [" << negara.kodeNegara << "] " << negara.namaNegara
                  << " | Tahun bergabung: " << relasi->info.tahunBergabung
                  << " | Poin: " << negara.poinKontribusi << '\n';
@@ -169,8 +168,8 @@ void SistemKeanggotaan::cetakAnggota(const ElmOrganisasi& organisasi) {
     }
 
     bool adaBlacklist = false;
-    for (const ElmRelasi* relasi = organisasi.relasi.first;
-         relasi != nullptr; relasi = relasi->next) {
+    for (const ElmRelasi *relasi = organisasi.relasi.first; relasi != nullptr;
+         relasi = relasi->next) {
         if (!relasi->info.diblacklist) {
             continue;
         }
@@ -178,7 +177,7 @@ void SistemKeanggotaan::cetakAnggota(const ElmOrganisasi& organisasi) {
             cout << "    Blacklist:\n";
             adaBlacklist = true;
         }
-        const Negara& negara = relasi->negara->info;
+        const Negara &negara = relasi->negara->info;
         cout << "      - [" << negara.kodeNegara << "] " << negara.namaNegara
              << " | Poin: " << negara.poinKontribusi;
         if (!relasi->info.keterangan.empty()) {
