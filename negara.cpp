@@ -6,8 +6,8 @@
 
 using namespace std;
 
-AdrNegara SistemKeanggotaan::cariElmNegara(const string &kodeNegara) const {
-    for (AdrNegara negara = negaraList.first; negara != nullptr; negara = negara->next) {
+AdrNegara cariElmNegara(SistemKeanggotaan &sistem, string kodeNegara) {
+    for (AdrNegara negara = sistem.negaraList.first; negara != nullptr; negara = negara->next) {
         if (negara->info.kodeNegara == kodeNegara) {
             return negara;
         }
@@ -15,17 +15,17 @@ AdrNegara SistemKeanggotaan::cariElmNegara(const string &kodeNegara) const {
     return nullptr;
 }
 
-bool SistemKeanggotaan::tambahNegara(const Negara &info) {
+bool tambahNegara(SistemKeanggotaan &sistem, Negara info) {
     if (info.kodeNegara.empty() || info.namaNegara.empty() || info.poinKontribusi < 0 ||
-        cariElmNegara(info.kodeNegara) != nullptr) {
+        cariElmNegara(sistem, info.kodeNegara) != nullptr) {
         return false;
     }
 
     AdrNegara negaraBaru = new ElmNegara{info, nullptr};
-    if (negaraList.first == nullptr) {
-        negaraList.first = negaraBaru;
+    if (sistem.negaraList.first == nullptr) {
+        sistem.negaraList.first = negaraBaru;
     } else {
-        AdrNegara terakhir = negaraList.first;
+        AdrNegara terakhir = sistem.negaraList.first;
         while (terakhir->next != nullptr) {
             terakhir = terakhir->next;
         }
@@ -34,9 +34,9 @@ bool SistemKeanggotaan::tambahNegara(const Negara &info) {
     return true;
 }
 
-bool SistemKeanggotaan::hapusNegara(const string &kodeNegara) {
+bool hapusNegara(SistemKeanggotaan &sistem, string kodeNegara) {
     AdrNegara sebelum = nullptr;
-    AdrNegara negara = negaraList.first;
+    AdrNegara negara = sistem.negaraList.first;
     while (negara != nullptr && negara->info.kodeNegara != kodeNegara) {
         sebelum = negara;
         negara = negara->next;
@@ -46,17 +46,17 @@ bool SistemKeanggotaan::hapusNegara(const string &kodeNegara) {
     }
 
     if (sebelum == nullptr) {
-        negaraList.first = negara->next;
+        sistem.negaraList.first = negara->next;
     } else {
         sebelum->next = negara->next;
     }
-    hapusRelasiKeNegara(negara);
+    hapusRelasiKeNegara(sistem, negara);
     delete negara;
     return true;
 }
 
-bool SistemKeanggotaan::cariNegara(const string &kodeNegara, Negara &hasil) const {
-    const ElmNegara *negara = cariElmNegara(kodeNegara);
+bool cariNegara(SistemKeanggotaan &sistem, string kodeNegara, Negara &hasil) {
+    ElmNegara *negara = cariElmNegara(sistem, kodeNegara);
     if (negara == nullptr) {
         return false;
     }
@@ -64,11 +64,11 @@ bool SistemKeanggotaan::cariNegara(const string &kodeNegara, Negara &hasil) cons
     return true;
 }
 
-bool SistemKeanggotaan::ubahPoinKontribusi(const string &kodeNegara, int poinBaru) {
+bool ubahPoinKontribusi(SistemKeanggotaan &sistem, string kodeNegara, int poinBaru) {
     if (poinBaru < 0) {
         return false;
     }
-    AdrNegara negara = cariElmNegara(kodeNegara);
+    AdrNegara negara = cariElmNegara(sistem, kodeNegara);
     if (negara == nullptr) {
         return false;
     }
@@ -76,27 +76,27 @@ bool SistemKeanggotaan::ubahPoinKontribusi(const string &kodeNegara, int poinBar
     return true;
 }
 
-void SistemKeanggotaan::tampilkanNegara() const {
-    if (negaraList.first == nullptr) {
+void tampilkanNegara(SistemKeanggotaan &sistem) {
+    if (sistem.negaraList.first == nullptr) {
         cout << "Belum ada negara terdaftar.\n";
     }
-    for (const ElmNegara *negara = negaraList.first; negara != nullptr; negara = negara->next) {
+    for (ElmNegara *negara = sistem.negaraList.first; negara != nullptr; negara = negara->next) {
         cout << '[' << negara->info.kodeNegara << "] " << negara->info.namaNegara
              << " | Poin kontribusi: " << negara->info.poinKontribusi << '\n';
     }
 }
 
-vector<Negara> SistemKeanggotaan::daftarNegaraTeraktif() const {
+vector<Negara> daftarNegaraTeraktif(SistemKeanggotaan &sistem) {
     vector<Negara> daftar;
-    for (const ElmNegara *negara = negaraList.first; negara != nullptr; negara = negara->next) {
+    for (ElmNegara *negara = sistem.negaraList.first; negara != nullptr; negara = negara->next) {
         daftar.push_back(negara->info);
     }
 
     for (size_t i = 0; i + 1 < daftar.size(); ++i) {
         size_t indeksTerbaik = i;
         for (size_t j = i + 1; j < daftar.size(); ++j) {
-            const Negara &calon = daftar[j];
-            const Negara &terbaik = daftar[indeksTerbaik];
+            Negara &calon = daftar[j];
+            Negara &terbaik = daftar[indeksTerbaik];
             if (calon.poinKontribusi > terbaik.poinKontribusi ||
                 (calon.poinKontribusi == terbaik.poinKontribusi &&
                  calon.kodeNegara < terbaik.kodeNegara)) {
@@ -110,8 +110,8 @@ vector<Negara> SistemKeanggotaan::daftarNegaraTeraktif() const {
     return daftar;
 }
 
-void SistemKeanggotaan::tampilkanNegaraTeraktif() const {
-    const vector<Negara> daftar = daftarNegaraTeraktif();
+void tampilkanNegaraTeraktif(SistemKeanggotaan &sistem) {
+    vector<Negara> daftar = daftarNegaraTeraktif(sistem);
     if (daftar.empty()) {
         cout << "Belum ada negara terdaftar.\n";
         return;
@@ -119,7 +119,7 @@ void SistemKeanggotaan::tampilkanNegaraTeraktif() const {
 
     cout << "Peringkat Negara Ter-aktif:\n";
     for (size_t i = 0; i < daftar.size(); ++i) {
-        const Negara &negara = daftar[i];
+        Negara &negara = daftar[i];
         cout << (i + 1) << ". [" << negara.kodeNegara << "] " << negara.namaNegara
              << " | Poin kontribusi: " << negara.poinKontribusi << '\n';
     }

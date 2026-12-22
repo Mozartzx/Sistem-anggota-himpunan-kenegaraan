@@ -35,46 +35,17 @@ ASEAN dan PBB menunjuk node Indonesia yang sama melalui dua relasi berbeda. Mona
 | `ElmNegara` | `info`, `next` | Menyimpan data negara dan pointer ke negara berikutnya. |
 
 ```mermaid
-classDiagram
-    direction LR
-    class SistemKeanggotaan {
-        -ListOrganisasi organisasiList
-        -ListNegara negaraList
-    }
-    class ListOrganisasi {
-        first : AdrOrganisasi
-    }
-    class ElmOrganisasi {
-        info : Organisasi
-        next : AdrOrganisasi
-        relasi : ListRelasi
-    }
-    class ListRelasi {
-        first : AdrRelasi
-    }
-    class ElmRelasi {
-        negara : AdrNegara
-        info : InfoRelasi
-        next : AdrRelasi
-    }
-    class ListNegara {
-        first : AdrNegara
-    }
-    class ElmNegara {
-        info : Negara
-        next : AdrNegara
-    }
-
-    SistemKeanggotaan *-- ListOrganisasi : organisasiList
-    SistemKeanggotaan *-- ListNegara : negaraList
-    ListOrganisasi --> ElmOrganisasi : first
-    ElmOrganisasi --> ElmOrganisasi : next
-    ElmOrganisasi *-- ListRelasi : relasi
-    ListRelasi --> ElmRelasi : first
-    ElmRelasi --> ElmRelasi : next
-    ElmRelasi --> ElmNegara : negara
-    ListNegara --> ElmNegara : first
-    ElmNegara --> ElmNegara : next
+flowchart LR
+    S["struct SistemKeanggotaan"] -->|organisasiList| O["ListOrganisasi"]
+    S -->|negaraList| N["ListNegara"]
+    O -->|first| EO["ElmOrganisasi"]
+    EO -->|relasi| R["ListRelasi"]
+    R -->|first| ER["ElmRelasi"]
+    N -->|first| EN["ElmNegara"]
+    ER -->|negara| EN
+    EO -->|next| EO
+    ER -->|next| ER
+    EN -->|next| EN
 ```
 
 ## Implementasi C++
@@ -88,7 +59,9 @@ classDiagram
 | Menu dan data demo | [main.cpp](main.cpp) |
 | Pengujian | [uji_mll.cpp](tests/uji_mll.cpp) |
 
-Menu **12** mencari organisasi berdasarkan kode, lalu menelusuri list relasi organisasi itu untuk menemukan kode negara. Blacklist berlaku per pasangan organisasi dan negara.
+Pilihan **3 → 3** pada menu utama dan submenu keanggotaan mencari organisasi berdasarkan kode, lalu menelusuri list relasi organisasi itu untuk menemukan kode negara. Blacklist berlaku per pasangan organisasi dan negara.
+
+Kedua list disimpan dalam `struct SistemKeanggotaan`. Operasi yang membaca atau mengubah list menerima sistem melalui parameter referensi. Setelah loop menu selesai, `main()` memanggil `bersihkanSistem()` untuk membebaskan node relasi, organisasi, dan negara.
 
 Saat organisasi dihapus, node relasi miliknya ikut dibebaskan dan negara tetap tersimpan. Saat negara dihapus, seluruh relasi yang menunjuk ke negara tersebut dibersihkan sebelum node negara dibebaskan.
 

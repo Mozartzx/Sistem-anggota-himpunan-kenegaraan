@@ -6,6 +6,7 @@
 using std::string;
 using std::vector;
 
+// Data negara, organisasi, dan keanggotaan
 struct Negara {
     string kodeNegara;
     string namaNegara;
@@ -23,6 +24,8 @@ struct InfoRelasi {
     string keterangan;
 };
 
+
+// Node dan list negara
 struct ElmNegara {
     Negara info;
     ElmNegara *next = nullptr;
@@ -33,6 +36,8 @@ struct ListNegara {
     AdrNegara first = nullptr;
 };
 
+
+// Node dan list relasi
 struct ElmRelasi {
     AdrNegara negara = nullptr;
     InfoRelasi info;
@@ -44,6 +49,8 @@ struct ListRelasi {
     AdrRelasi first = nullptr;
 };
 
+
+// Node dan list organisasi
 struct ElmOrganisasi {
     Organisasi info;
     ElmOrganisasi *next = nullptr;
@@ -55,49 +62,47 @@ struct ListOrganisasi {
     AdrOrganisasi first = nullptr;
 };
 
-class SistemKeanggotaan {
-public:
-    SistemKeanggotaan() = default;
-    ~SistemKeanggotaan();
 
-    SistemKeanggotaan(const SistemKeanggotaan &) = delete;
-    SistemKeanggotaan &operator=(const SistemKeanggotaan &) = delete;
-
-    void tampilkanSemua() const;
-
-    bool tambahNegara(const Negara &info);
-    bool hapusNegara(const string &kodeNegara);
-    bool cariNegara(const string &kodeNegara, Negara &hasil) const;
-    void tampilkanNegara() const;
-    bool ubahPoinKontribusi(const string &kodeNegara, int poinBaru);
-    vector<Negara> daftarNegaraTeraktif() const;
-    void tampilkanNegaraTeraktif() const;
-
-    bool tambahOrganisasi(const Organisasi &info);
-    bool hapusOrganisasi(const string &kodeOrganisasi);
-    bool cariOrganisasi(const string &kodeOrganisasi, Organisasi &hasil) const;
-    void tampilkanOrganisasi() const;
-
-    bool tambahAnggota(const string &kodeOrganisasi, const string &kodeNegara, int tahunBergabung);
-    bool hapusAnggota(const string &kodeOrganisasi, const string &kodeNegara);
-    bool cariAnggota(const string &kodeOrganisasi, const string &kodeNegara, Negara &hasilNegara,
-                     InfoRelasi &hasilRelasi) const;
-    bool tampilkanAnggota(const string &kodeOrganisasi) const;
-    bool blacklistNegara(const string &kodeOrganisasi, const string &kodeNegara,
-                         const string &keterangan);
-    bool cabutBlacklist(const string &kodeOrganisasi, const string &kodeNegara);
-
-private:
+// Dua list utama sistem
+struct SistemKeanggotaan {
     ListOrganisasi organisasiList;
     ListNegara negaraList;
-
-    AdrNegara cariElmNegara(const string &kodeNegara) const;
-    AdrOrganisasi cariElmOrganisasi(const string &kodeOrganisasi) const;
-    static void bebaskanOrganisasi(AdrOrganisasi organisasi);
-
-    static AdrRelasi cariElmRelasi(const ElmOrganisasi &organisasi, const string &kodeNegara);
-    static void tambahRelasi(ElmOrganisasi &organisasi, AdrNegara negara, const InfoRelasi &info);
-    static void hapusRelasi(ElmOrganisasi &organisasi, const ElmNegara *negara);
-    void hapusRelasiKeNegara(const ElmNegara *negara);
-    static void cetakAnggota(const ElmOrganisasi &organisasi);
 };
+
+
+// Pembersihan dan tampilan sistem
+void bersihkanSistem(SistemKeanggotaan &sistem);
+void tampilkanSemua(SistemKeanggotaan &sistem);
+
+
+// Operasi negara dan peringkat
+bool tambahNegara(SistemKeanggotaan &sistem, Negara info);
+bool hapusNegara(SistemKeanggotaan &sistem, string kodeNegara);
+bool cariNegara(SistemKeanggotaan &sistem, string kodeNegara, Negara &hasil);
+void tampilkanNegara(SistemKeanggotaan &sistem);
+bool ubahPoinKontribusi(SistemKeanggotaan &sistem, string kodeNegara, int poinBaru);
+vector<Negara> daftarNegaraTeraktif(SistemKeanggotaan &sistem);
+void tampilkanNegaraTeraktif(SistemKeanggotaan &sistem);
+
+
+// Operasi organisasi
+bool tambahOrganisasi(SistemKeanggotaan &sistem, Organisasi info);
+bool hapusOrganisasi(SistemKeanggotaan &sistem, string kodeOrganisasi);
+bool cariOrganisasi(SistemKeanggotaan &sistem, string kodeOrganisasi, Organisasi &hasil);
+void tampilkanOrganisasi(SistemKeanggotaan &sistem);
+
+
+// Operasi keanggotaan dan blacklist
+bool tambahAnggota(SistemKeanggotaan &sistem, string kodeOrganisasi, string kodeNegara, int tahunBergabung);
+bool hapusAnggota(SistemKeanggotaan &sistem, string kodeOrganisasi, string kodeNegara);
+bool cariAnggota(SistemKeanggotaan &sistem, string kodeOrganisasi, string kodeNegara, Negara &hasilNegara, InfoRelasi &hasilRelasi);
+bool tampilkanAnggota(SistemKeanggotaan &sistem, string kodeOrganisasi);
+bool blacklistNegara(SistemKeanggotaan &sistem, string kodeOrganisasi, string kodeNegara, string keterangan);
+bool cabutBlacklist(SistemKeanggotaan &sistem, string kodeOrganisasi, string kodeNegara);
+
+
+// Fungsi bantu lintas file
+AdrNegara cariElmNegara(SistemKeanggotaan &sistem, string kodeNegara);
+AdrOrganisasi cariElmOrganisasi(SistemKeanggotaan &sistem, string kodeOrganisasi);
+void bebaskanOrganisasi(AdrOrganisasi organisasi);
+void hapusRelasiKeNegara(SistemKeanggotaan &sistem, ElmNegara *negara);

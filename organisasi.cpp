@@ -4,8 +4,8 @@
 
 using namespace std;
 
-AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const string &kodeOrganisasi) const {
-    for (AdrOrganisasi org = organisasiList.first; org != nullptr; org = org->next) {
+AdrOrganisasi cariElmOrganisasi(SistemKeanggotaan &sistem, string kodeOrganisasi) {
+    for (AdrOrganisasi org = sistem.organisasiList.first; org != nullptr; org = org->next) {
         if (org->info.kodeOrganisasi == kodeOrganisasi) {
             return org;
         }
@@ -13,17 +13,17 @@ AdrOrganisasi SistemKeanggotaan::cariElmOrganisasi(const string &kodeOrganisasi)
     return nullptr;
 }
 
-bool SistemKeanggotaan::tambahOrganisasi(const Organisasi &info) {
+bool tambahOrganisasi(SistemKeanggotaan &sistem, Organisasi info) {
     if (info.kodeOrganisasi.empty() || info.namaOrganisasi.empty() ||
-        cariElmOrganisasi(info.kodeOrganisasi) != nullptr) {
+        cariElmOrganisasi(sistem, info.kodeOrganisasi) != nullptr) {
         return false;
     }
 
     AdrOrganisasi baru = new ElmOrganisasi{info, nullptr, {}};
-    if (organisasiList.first == nullptr) {
-        organisasiList.first = baru;
+    if (sistem.organisasiList.first == nullptr) {
+        sistem.organisasiList.first = baru;
     } else {
-        AdrOrganisasi terakhir = organisasiList.first;
+        AdrOrganisasi terakhir = sistem.organisasiList.first;
         while (terakhir->next != nullptr) {
             terakhir = terakhir->next;
         }
@@ -32,9 +32,9 @@ bool SistemKeanggotaan::tambahOrganisasi(const Organisasi &info) {
     return true;
 }
 
-bool SistemKeanggotaan::hapusOrganisasi(const string &kodeOrganisasi) {
+bool hapusOrganisasi(SistemKeanggotaan &sistem, string kodeOrganisasi) {
     AdrOrganisasi sebelum = nullptr;
-    AdrOrganisasi organisasi = organisasiList.first;
+    AdrOrganisasi organisasi = sistem.organisasiList.first;
     while (organisasi != nullptr && organisasi->info.kodeOrganisasi != kodeOrganisasi) {
         sebelum = organisasi;
         organisasi = organisasi->next;
@@ -43,7 +43,7 @@ bool SistemKeanggotaan::hapusOrganisasi(const string &kodeOrganisasi) {
         return false;
     }
     if (sebelum == nullptr) {
-        organisasiList.first = organisasi->next;
+        sistem.organisasiList.first = organisasi->next;
     } else {
         sebelum->next = organisasi->next;
     }
@@ -51,7 +51,7 @@ bool SistemKeanggotaan::hapusOrganisasi(const string &kodeOrganisasi) {
     return true;
 }
 
-void SistemKeanggotaan::bebaskanOrganisasi(AdrOrganisasi organisasi) {
+void bebaskanOrganisasi(AdrOrganisasi organisasi) {
     while (organisasi->relasi.first != nullptr) {
         AdrRelasi relasi = organisasi->relasi.first;
         organisasi->relasi.first = relasi->next;
@@ -60,8 +60,8 @@ void SistemKeanggotaan::bebaskanOrganisasi(AdrOrganisasi organisasi) {
     delete organisasi;
 }
 
-bool SistemKeanggotaan::cariOrganisasi(const string &kodeOrganisasi, Organisasi &hasil) const {
-    const ElmOrganisasi *organisasi = cariElmOrganisasi(kodeOrganisasi);
+bool cariOrganisasi(SistemKeanggotaan &sistem, string kodeOrganisasi, Organisasi &hasil) {
+    ElmOrganisasi *organisasi = cariElmOrganisasi(sistem, kodeOrganisasi);
     if (organisasi == nullptr) {
         return false;
     }
@@ -69,11 +69,11 @@ bool SistemKeanggotaan::cariOrganisasi(const string &kodeOrganisasi, Organisasi 
     return true;
 }
 
-void SistemKeanggotaan::tampilkanOrganisasi() const {
-    if (organisasiList.first == nullptr) {
+void tampilkanOrganisasi(SistemKeanggotaan &sistem) {
+    if (sistem.organisasiList.first == nullptr) {
         cout << "Belum ada organisasi terdaftar.\n";
     }
-    for (const ElmOrganisasi *org = organisasiList.first; org != nullptr; org = org->next) {
+    for (ElmOrganisasi *org = sistem.organisasiList.first; org != nullptr; org = org->next) {
         cout << '[' << org->info.kodeOrganisasi << "] " << org->info.namaOrganisasi << '\n';
     }
 }

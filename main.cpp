@@ -1,7 +1,6 @@
 #include "sistem_keanggotaan.h"
 
 #include <iostream>
-#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -9,357 +8,433 @@ using namespace std;
 
 namespace {
 
-string trimTeks(const string &teks) {
-    const auto awal = teks.find_first_not_of(" \t\r");
-    if (awal == string::npos) {
-        return "";
+    bool isianKosong(string teks) {
+        for (char karakter : teks) {
+            if (karakter != ' ' && karakter != '\t' && karakter != '\r') {
+                return false;
+            }
+        }
+        return true;
     }
-    return teks.substr(awal, teks.find_last_not_of(" \t\r") - awal + 1);
-}
 
-bool bacaTeks(istream &in, const char *label, string &hasil) {
-    while (true) {
-        cout << label << ": " << flush;
-        if (!getline(in, hasil)) {
+    void tampilkanMenu() {
+        cout << "\n=== MENU UTAMA ===\n"
+             << "1. Kelola organisasi\n"
+             << "2. Kelola negara\n"
+             << "3. Kelola keanggotaan\n"
+             << "4. Lihat seluruh struktur\n"
+             << "5. Lihat peringkat negara\n"
+             << "0. Keluar\n\n";
+    }
+
+    int tampilkanSubmenu(int kategori) {
+        switch (kategori) {
+            case 1:
+                cout << "\n=== KELOLA ORGANISASI ===\n"
+                     << "1. Tambah organisasi\n"
+                     << "2. Hapus organisasi\n"
+                     << "3. Cari organisasi\n"
+                     << "4. Lihat semua organisasi\n\n";
+                return 4;
+            case 2:
+                cout << "\n=== KELOLA NEGARA ===\n"
+                     << "1. Tambah negara\n"
+                     << "2. Hapus negara\n"
+                     << "3. Cari negara\n"
+                     << "4. Lihat semua negara\n"
+                     << "5. Ubah poin kontribusi\n\n";
+                return 5;
+            default:
+                cout << "\n=== KELOLA KEANGGOTAAN ===\n"
+                     << "1. Tambah anggota\n"
+                     << "2. Hapus anggota\n"
+                     << "3. Cari anggota\n"
+                     << "4. Lihat anggota dan blacklist\n"
+                     << "5. Blacklist negara\n"
+                     << "6. Cabut blacklist\n\n";
+                return 6;
+        }
+    }
+
+    bool menuNegara(SistemKeanggotaan &sistem, int pilihan, istream &in) {
+        if (pilihan == 4) {
+            tampilkanNegara(sistem);
+            return true;
+        }
+
+        Negara negara;
+        cout << "Kode negara: ";
+        if (!getline(in, negara.kodeNegara)) {
             return false;
         }
-        hasil = trimTeks(hasil);
-        if (!hasil.empty()) {
+        if (isianKosong(negara.kodeNegara)) {
+            cout << "Masukan tidak boleh kosong.\n";
             return true;
         }
-        cout << "Masukan tidak boleh kosong.\n";
-    }
-}
 
-bool bacaTeksOpsional(istream &in, const char *label, string &hasil) {
-    cout << label << ": " << flush;
-    if (!getline(in, hasil)) {
-        return false;
-    }
-    hasil = trimTeks(hasil);
-    return true;
-}
-
-bool bacaAngka(istream &in, const char *label, int &hasil) {
-    string teks;
-    while (bacaTeks(in, label, teks)) {
-        istringstream parser(teks);
-        string sisa;
-        if ((parser >> hasil) && !(parser >> sisa)) {
-            return true;
-        }
-        cout << "Masukkan bilangan bulat.\n";
-    }
-    return false;
-}
-
-void tampilkanMenu() {
-    cout << "\n=== MENU ORGANISASI ===\n"
-         << " 1. Tambah organisasi\n"
-         << " 2. Hapus organisasi\n"
-         << " 3. Cari organisasi\n"
-         << " 4. Tampilkan semua organisasi\n\n"
-         << "=== MENU NEGARA ===\n"
-         << " 5. Tambah negara\n"
-         << " 6. Hapus negara\n"
-         << " 7. Cari negara\n"
-         << " 8. Tampilkan semua negara\n"
-         << " 9. Ubah poin kontribusi negara\n\n"
-         << "=== MENU KEANGGOTAAN & BLACKLIST ===\n"
-         << "10. Tambah anggota ke organisasi\n"
-         << "11. Hapus anggota dari organisasi\n"
-         << "12. Cari negara dalam organisasi\n"
-         << "13. Tampilkan anggota & blacklist organisasi\n"
-         << "14. Blacklist negara dari organisasi\n"
-         << "15. Cabut blacklist negara dari organisasi\n\n"
-         << "=== RINGKASAN & PERINGKAT ===\n"
-         << "16. Tampilkan seluruh struktur\n"
-         << "17. Tampilkan peringkat negara berdasarkan poin kontribusi\n"
-         << " 0. Keluar\n\n";
-}
-
-bool menuNegara(SistemKeanggotaan &sistem, int pilihan, istream &in) {
-    if (pilihan == 8) {
-        sistem.tampilkanNegara();
-        return true;
-    }
-
-    Negara negara;
-    if (!bacaTeks(in, "Kode negara", negara.kodeNegara)) {
-        return false;
-    }
-
-    switch (pilihan) {
-        case 5: {
-            if (!bacaTeks(in, "Nama negara", negara.namaNegara) ||
-                !bacaAngka(in, "Poin kontribusi", negara.poinKontribusi)) {
-                return false;
-            }
-            if (negara.poinKontribusi < 0) {
-                cout << "Poin kontribusi tidak boleh negatif.\n";
-            } else {
-                cout << (sistem.tambahNegara(negara) ? "Negara ditambahkan.\n"
-                                                     : "Kode negara sudah terdaftar.\n");
-            }
-            return true;
-        }
-        case 6:
-            cout << (sistem.hapusNegara(negara.kodeNegara) ? "Negara dan seluruh relasinya dihapus.\n"
-                                                           : "Negara tidak ditemukan.\n");
-            return true;
-        case 7:
-            if (sistem.cariNegara(negara.kodeNegara, negara)) {
-                cout << "Negara ditemukan: [" << negara.kodeNegara << "] " << negara.namaNegara
-                     << " | Poin kontribusi: " << negara.poinKontribusi << '\n';
-            } else {
-                cout << "Negara tidak ditemukan.\n";
-            }
-            return true;
-        case 9: {
-            int poinBaru = 0;
-            if (!bacaAngka(in, "Poin kontribusi baru", poinBaru)) {
-                return false;
-            }
-            if (poinBaru < 0) {
-                cout << "Poin kontribusi tidak boleh negatif.\n";
-            } else {
-                cout << (sistem.ubahPoinKontribusi(negara.kodeNegara, poinBaru)
-                             ? "Poin kontribusi diperbarui.\n"
-                             : "Negara tidak ditemukan.\n");
-            }
-            return true;
-        }
-        default:
-            return true;
-    }
-}
-
-bool menuOrganisasi(SistemKeanggotaan &sistem, int pilihan, istream &in) {
-    if (pilihan == 4) {
-        sistem.tampilkanOrganisasi();
-        return true;
-    }
-
-    Organisasi org;
-    if (!bacaTeks(in, "Kode organisasi", org.kodeOrganisasi)) {
-        return false;
-    }
-
-    switch (pilihan) {
-        case 1:
-            if (!bacaTeks(in, "Nama organisasi", org.namaOrganisasi)) {
-                return false;
-            }
-            cout << (sistem.tambahOrganisasi(org) ? "Organisasi ditambahkan.\n"
-                                                  : "Kode organisasi sudah terdaftar.\n");
-            return true;
-        case 2:
-            cout << (sistem.hapusOrganisasi(org.kodeOrganisasi)
-                         ? "Organisasi dan relasi keanggotaannya dihapus.\n"
-                         : "Organisasi tidak ditemukan.\n");
-            return true;
-        case 3:
-            if (sistem.cariOrganisasi(org.kodeOrganisasi, org)) {
-                cout << "Organisasi ditemukan: [" << org.kodeOrganisasi << "] " << org.namaOrganisasi
-                     << '\n';
-            } else {
-                cout << "Organisasi tidak ditemukan.\n";
-            }
-            return true;
-        default:
-            return true;
-    }
-}
-
-bool menuRelasi(SistemKeanggotaan &sistem, int pilihan, istream &in) {
-    Organisasi org;
-    if (!bacaTeks(in, "Kode organisasi", org.kodeOrganisasi)) {
-        return false;
-    }
-    if (!sistem.cariOrganisasi(org.kodeOrganisasi, org)) {
-        cout << "Organisasi tidak ditemukan.\n";
-        return true;
-    }
-
-    if (pilihan == 13) {
-        cout << '[' << org.kodeOrganisasi << "] " << org.namaOrganisasi << '\n';
-        sistem.tampilkanAnggota(org.kodeOrganisasi);
-        return true;
-    }
-
-    string kodeNegara;
-    if (!bacaTeks(in, "Kode negara", kodeNegara)) {
-        return false;
-    }
-
-    switch (pilihan) {
-        case 10: {
-            Negara negaraTerdaftar;
-            if (!sistem.cariNegara(kodeNegara, negaraTerdaftar)) {
-                cout << "Negara belum terdaftar. "
-                        "Tambahkan lewat menu 5 terlebih dahulu.\n";
-                return true;
-            }
-            int tahun = 0;
-            if (!bacaAngka(in, "Tahun bergabung", tahun)) {
-                return false;
-            }
-            if (tahun <= 0) {
-                cout << "Tahun bergabung harus lebih dari nol.\n";
-                return true;
-            }
-            if (sistem.tambahAnggota(org.kodeOrganisasi, kodeNegara, tahun)) {
-                cout << "Anggota [" << negaraTerdaftar.kodeNegara << "] "
-                     << negaraTerdaftar.namaNegara << " ditambahkan ke organisasi.\n";
-            } else {
-                InfoRelasi relasiAda;
-                if (sistem.cariAnggota(org.kodeOrganisasi, kodeNegara, negaraTerdaftar, relasiAda) &&
-                    relasiAda.diblacklist) {
-                    cout << "Negara sedang masuk daftar blacklist organisasi ini.\n";
+        switch (pilihan) {
+            case 1: {
+                cout << "Nama negara: ";
+                if (!getline(in, negara.namaNegara)) {
+                    return false;
+                }
+                if (isianKosong(negara.namaNegara)) {
+                    cout << "Masukan tidak boleh kosong.\n";
+                    return true;
+                }
+                cout << "Poin kontribusi: ";
+                string sisa;
+                if (in >> negara.poinKontribusi) {
+                    getline(in, sisa);
                 } else {
-                    cout << "Negara sudah terdaftar sebagai anggota organisasi ini.\n";
+                    if (in.eof()) {
+                        return false;
+                    }
+                    in.clear();
+                    getline(in, sisa);
+                    cout << "Masukkan bilangan bulat.\n";
+                    return true;
                 }
-            }
-            return true;
-        }
-        case 11:
-            cout << (sistem.hapusAnggota(org.kodeOrganisasi, kodeNegara)
-                         ? "Anggota dihapus dari organisasi.\n"
-                         : "Anggota aktif tidak ditemukan pada organisasi ini.\n");
-            return true;
-        case 12: {
-            Negara hasilNegara;
-            InfoRelasi hasilRelasi;
-            if (!sistem.cariAnggota(org.kodeOrganisasi, kodeNegara, hasilNegara, hasilRelasi)) {
-                cout << "Negara tidak ditemukan pada organisasi ini.\n";
-            } else if (hasilRelasi.diblacklist) {
-                cout << "Status: BLACKLIST | [" << hasilNegara.kodeNegara << "] "
-                     << hasilNegara.namaNegara << " | Poin: " << hasilNegara.poinKontribusi;
-                if (!hasilRelasi.keterangan.empty()) {
-                    cout << " | Keterangan: " << hasilRelasi.keterangan;
+                if (!isianKosong(sisa)) {
+                    cout << "Masukkan bilangan bulat.\n";
+                    return true;
                 }
-                cout << '\n';
-            } else {
-                cout << "Status: AKTIF | [" << hasilNegara.kodeNegara << "] "
-                     << hasilNegara.namaNegara << " | Tahun bergabung: " << hasilRelasi.tahunBergabung
-                     << " | Poin: " << hasilNegara.poinKontribusi << '\n';
-            }
-            return true;
-        }
-        case 14: {
-            Negara negaraTerdaftar;
-            if (!sistem.cariNegara(kodeNegara, negaraTerdaftar)) {
-                cout << "Negara belum terdaftar.\n";
+                if (negara.poinKontribusi < 0) {
+                    cout << "Poin kontribusi tidak boleh negatif.\n";
+                } else {
+                    cout << (tambahNegara(sistem, negara) ? "Negara ditambahkan.\n"
+                                                         : "Kode negara sudah terdaftar.\n");
+                }
                 return true;
             }
-            string keterangan;
-            if (!bacaTeksOpsional(in, "Keterangan blacklist (opsional)", keterangan)) {
-                return false;
+            case 2:
+                cout << (hapusNegara(sistem, negara.kodeNegara) ? "Negara dan seluruh relasinya dihapus.\n"
+                                                               : "Negara tidak ditemukan.\n");
+                return true;
+            case 3:
+                if (cariNegara(sistem, negara.kodeNegara, negara)) {
+                    cout << "Negara ditemukan: [" << negara.kodeNegara << "] " << negara.namaNegara
+                         << " | Poin kontribusi: " << negara.poinKontribusi << '\n';
+                } else {
+                    cout << "Negara tidak ditemukan.\n";
+                }
+                return true;
+            case 5: {
+                int poinBaru = 0;
+                cout << "Poin kontribusi baru: ";
+                string sisa;
+                if (in >> poinBaru) {
+                    getline(in, sisa);
+                } else {
+                    if (in.eof()) {
+                        return false;
+                    }
+                    in.clear();
+                    getline(in, sisa);
+                    cout << "Masukkan bilangan bulat.\n";
+                    return true;
+                }
+                if (!isianKosong(sisa)) {
+                    cout << "Masukkan bilangan bulat.\n";
+                    return true;
+                }
+                if (poinBaru < 0) {
+                    cout << "Poin kontribusi tidak boleh negatif.\n";
+                } else {
+                    cout << (ubahPoinKontribusi(sistem, negara.kodeNegara, poinBaru)
+                                 ? "Poin kontribusi diperbarui.\n"
+                                 : "Negara tidak ditemukan.\n");
+                }
+                return true;
             }
-            cout << (sistem.blacklistNegara(org.kodeOrganisasi, kodeNegara, keterangan)
-                         ? "Negara dimasukkan ke daftar blacklist organisasi.\n"
-                         : "Negara sudah berada dalam daftar blacklist organisasi ini.\n");
+            default:
+                return true;
+        }
+    }
+
+    bool menuOrganisasi(SistemKeanggotaan &sistem, int pilihan, istream &in) {
+        if (pilihan == 4) {
+            tampilkanOrganisasi(sistem);
             return true;
         }
-        case 15:
-            cout << (sistem.cabutBlacklist(org.kodeOrganisasi, kodeNegara)
-                         ? "Status blacklist negara dicabut.\n"
-                         : "Negara tidak berada dalam daftar blacklist organisasi ini.\n");
-            return true;
-        default:
-            return true;
-    }
-}
 
-void isiDataContoh(SistemKeanggotaan &sistem) {
-    sistem.tambahNegara({"IDN", "Indonesia", 90});
-    sistem.tambahNegara({"MYS", "Malaysia", 80});
-    sistem.tambahNegara({"PHL", "Filipina", 75});
-    sistem.tambahNegara({"SGP", "Singapura", 85});
-    sistem.tambahNegara({"THA", "Thailand", 78});
-    sistem.tambahNegara({"JPN", "Jepang", 95});
-    sistem.tambahNegara({"IRN", "Iran", 65});
-    sistem.tambahNegara({"IRQ", "Irak", 60});
-    sistem.tambahNegara({"KWT", "Kuwait", 70});
-    sistem.tambahNegara({"SAU", "Arab Saudi", 82});
-    sistem.tambahNegara({"TLS", "Timor-Leste", 40});
-    sistem.tambahNegara({"PRK", "Korea Utara", 20});
-
-    sistem.tambahNegara({"CAN", "Kanada", 88});
-    sistem.tambahNegara({"VEN", "Venezuela", 55});
-
-    sistem.tambahNegara({"FRA", "Prancis", 92});
-    sistem.tambahNegara({"DEU", "Jerman", 94});
-    sistem.tambahNegara({"MCO", "Monako", 35});
-
-    sistem.tambahNegara({"AUS", "Australia", 86});
-    sistem.tambahNegara({"ZAF", "Afrika Selatan", 72});
-
-    sistem.tambahOrganisasi({"ASEAN", "Perhimpunan Bangsa-Bangsa Asia Tenggara"});
-    sistem.tambahAnggota("ASEAN", "IDN", 1967);
-    sistem.tambahAnggota("ASEAN", "MYS", 1967);
-    sistem.tambahAnggota("ASEAN", "PHL", 1967);
-    sistem.tambahAnggota("ASEAN", "SGP", 1967);
-    sistem.tambahAnggota("ASEAN", "THA", 1967);
-
-    sistem.tambahOrganisasi({"UE", "Uni Eropa"});
-    sistem.tambahAnggota("UE", "FRA", 1957);
-    sistem.tambahAnggota("UE", "DEU", 1957);
-
-    sistem.tambahOrganisasi({"PBB", "Perserikatan Bangsa-Bangsa"});
-    sistem.tambahAnggota("PBB", "IDN", 1950);
-    sistem.tambahAnggota("PBB", "MYS", 1957);
-    sistem.tambahAnggota("PBB", "JPN", 1956);
-    sistem.tambahAnggota("PBB", "CAN", 1945);
-    sistem.tambahAnggota("PBB", "AUS", 1945);
-    sistem.tambahAnggota("PBB", "FRA", 1945);
-    sistem.tambahAnggota("PBB", "DEU", 1973);
-    sistem.blacklistNegara("PBB", "PRK", "Contoh blacklist untuk simulasi");
-
-    sistem.tambahOrganisasi({"OPEC", "Organisasi Negara-Negara Pengekspor Minyak"});
-    sistem.tambahAnggota("OPEC", "IRN", 1960);
-    sistem.tambahAnggota("OPEC", "IRQ", 1960);
-    sistem.tambahAnggota("OPEC", "KWT", 1960);
-    sistem.tambahAnggota("OPEC", "SAU", 1960);
-    sistem.tambahAnggota("OPEC", "VEN", 1960);
-
-    sistem.tambahOrganisasi({"UA", "Uni Afrika"});
-    sistem.tambahAnggota("UA", "ZAF", 2002);
-}
-
-bool prosesPilihan(SistemKeanggotaan &sistem, int pilihan, istream &in) {
-    switch (pilihan) {
-        case 0:
+        Organisasi org;
+        cout << "Kode organisasi: ";
+        if (!getline(in, org.kodeOrganisasi)) {
             return false;
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            return menuOrganisasi(sistem, pilihan, in);
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-            return menuNegara(sistem, pilihan, in);
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-            return menuRelasi(sistem, pilihan, in);
-        case 16:
-            sistem.tampilkanSemua();
+        }
+        if (isianKosong(org.kodeOrganisasi)) {
+            cout << "Masukan tidak boleh kosong.\n";
             return true;
-        case 17:
-            sistem.tampilkanNegaraTeraktif();
-            return true;
-        default:
-            cout << "Pilihan tidak tersedia.\n";
-            return true;
+        }
+
+        switch (pilihan) {
+            case 1:
+                cout << "Nama organisasi: ";
+                if (!getline(in, org.namaOrganisasi)) {
+                    return false;
+                }
+                if (isianKosong(org.namaOrganisasi)) {
+                    cout << "Masukan tidak boleh kosong.\n";
+                    return true;
+                }
+                cout << (tambahOrganisasi(sistem, org) ? "Organisasi ditambahkan.\n"
+                                                      : "Kode organisasi sudah terdaftar.\n");
+                return true;
+            case 2:
+                cout << (hapusOrganisasi(sistem, org.kodeOrganisasi)
+                             ? "Organisasi dan relasi keanggotaannya dihapus.\n"
+                             : "Organisasi tidak ditemukan.\n");
+                return true;
+            case 3:
+                if (cariOrganisasi(sistem, org.kodeOrganisasi, org)) {
+                    cout << "Organisasi ditemukan: [" << org.kodeOrganisasi << "] " << org.namaOrganisasi << '\n';
+                } else {
+                    cout << "Organisasi tidak ditemukan.\n";
+                }
+                return true;
+            default:
+                return true;
+        }
     }
-}
+
+    bool menuRelasi(SistemKeanggotaan &sistem, int pilihan, istream &in) {
+        Organisasi org;
+        cout << "Kode organisasi: ";
+        if (!getline(in, org.kodeOrganisasi)) {
+            return false;
+        }
+        if (isianKosong(org.kodeOrganisasi)) {
+            cout << "Masukan tidak boleh kosong.\n";
+            return true;
+        }
+        if (!cariOrganisasi(sistem, org.kodeOrganisasi, org)) {
+            cout << "Organisasi tidak ditemukan.\n";
+            return true;
+        }
+
+        if (pilihan == 4) {
+            cout << '[' << org.kodeOrganisasi << "] " << org.namaOrganisasi << '\n';
+            tampilkanAnggota(sistem, org.kodeOrganisasi);
+            return true;
+        }
+
+        string kodeNegara;
+        cout << "Kode negara: ";
+        if (!getline(in, kodeNegara)) {
+            return false;
+        }
+        if (isianKosong(kodeNegara)) {
+            cout << "Masukan tidak boleh kosong.\n";
+            return true;
+        }
+
+        switch (pilihan) {
+            case 1: {
+                Negara negaraTerdaftar;
+                if (!cariNegara(sistem, kodeNegara, negaraTerdaftar)) {
+                    cout << "Negara belum terdaftar. "
+                            "Tambahkan lewat Kelola negara > Tambah negara.\n";
+                    return true;
+                }
+                int tahun = 0;
+                cout << "Tahun bergabung: ";
+                string sisa;
+                if (in >> tahun) {
+                    getline(in, sisa);
+                } else {
+                    if (in.eof()) {
+                        return false;
+                    }
+                    in.clear();
+                    getline(in, sisa);
+                    cout << "Masukkan bilangan bulat.\n";
+                    return true;
+                }
+                if (!isianKosong(sisa)) {
+                    cout << "Masukkan bilangan bulat.\n";
+                    return true;
+                }
+                if (tahun <= 0) {
+                    cout << "Tahun bergabung harus lebih dari nol.\n";
+                    return true;
+                }
+                if (tambahAnggota(sistem, org.kodeOrganisasi, kodeNegara, tahun)) {
+                    cout << "Anggota [" << negaraTerdaftar.kodeNegara << "] "
+                         << negaraTerdaftar.namaNegara << " ditambahkan ke organisasi.\n";
+                } else {
+                    InfoRelasi relasiAda;
+                    if (cariAnggota(sistem, org.kodeOrganisasi, kodeNegara, negaraTerdaftar, relasiAda) &&
+                        relasiAda.diblacklist) {
+                        cout << "Negara sedang masuk daftar blacklist organisasi ini.\n";
+                    } else {
+                        cout << "Negara sudah terdaftar sebagai anggota organisasi ini.\n";
+                    }
+                }
+                return true;
+            }
+            case 2:
+                cout << (hapusAnggota(sistem, org.kodeOrganisasi, kodeNegara)
+                             ? "Anggota dihapus dari organisasi.\n"
+                             : "Anggota aktif tidak ditemukan pada organisasi ini.\n");
+                return true;
+            case 3: {
+                Negara hasilNegara;
+                InfoRelasi hasilRelasi;
+                if (!cariAnggota(sistem, org.kodeOrganisasi, kodeNegara, hasilNegara, hasilRelasi)) {
+                    cout << "Negara tidak ditemukan pada organisasi ini.\n";
+                } else if (hasilRelasi.diblacklist) {
+                    cout << "Status: BLACKLIST | [" << hasilNegara.kodeNegara << "] "
+                         << hasilNegara.namaNegara << " | Poin: " << hasilNegara.poinKontribusi;
+                    if (!hasilRelasi.keterangan.empty()) {
+                        cout << " | Keterangan: " << hasilRelasi.keterangan;
+                    }
+                    cout << '\n';
+                } else {
+                    cout << "Status: AKTIF | [" << hasilNegara.kodeNegara << "] "
+                         << hasilNegara.namaNegara << " | Tahun bergabung: " << hasilRelasi.tahunBergabung
+                         << " | Poin: " << hasilNegara.poinKontribusi << '\n';
+                }
+                return true;
+            }
+            case 5: {
+                Negara negaraTerdaftar;
+                if (!cariNegara(sistem, kodeNegara, negaraTerdaftar)) {
+                    cout << "Negara belum terdaftar.\n";
+                    return true;
+                }
+                string keterangan;
+                cout << "Keterangan blacklist (opsional): ";
+                if (!getline(in, keterangan)) {
+                    return false;
+                }
+                cout << (blacklistNegara(sistem, org.kodeOrganisasi, kodeNegara, keterangan)
+                             ? "Negara dimasukkan ke daftar blacklist organisasi.\n"
+                             : "Negara sudah berada dalam daftar blacklist organisasi ini.\n");
+                return true;
+            }
+            case 6:
+                cout << (cabutBlacklist(sistem, org.kodeOrganisasi, kodeNegara)
+                             ? "Status blacklist negara dicabut.\n"
+                             : "Negara tidak berada dalam daftar blacklist organisasi ini.\n");
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    void isiDataContoh(SistemKeanggotaan &sistem) {
+        tambahNegara(sistem, {"IDN", "Indonesia", 90});
+        tambahNegara(sistem, {"MYS", "Malaysia", 80});
+        tambahNegara(sistem, {"PHL", "Filipina", 75});
+        tambahNegara(sistem, {"SGP", "Singapura", 85});
+        tambahNegara(sistem, {"THA", "Thailand", 78});
+        tambahNegara(sistem, {"JPN", "Jepang", 95});
+        tambahNegara(sistem, {"IRN", "Iran", 65});
+        tambahNegara(sistem, {"IRQ", "Irak", 60});
+        tambahNegara(sistem, {"KWT", "Kuwait", 70});
+        tambahNegara(sistem, {"SAU", "Arab Saudi", 82});
+        tambahNegara(sistem, {"TLS", "Timor-Leste", 40});
+        tambahNegara(sistem, {"PRK", "Korea Utara", 20});
+
+        tambahNegara(sistem, {"CAN", "Kanada", 88});
+        tambahNegara(sistem, {"VEN", "Venezuela", 55});
+
+        tambahNegara(sistem, {"FRA", "Prancis", 92});
+        tambahNegara(sistem, {"DEU", "Jerman", 94});
+        tambahNegara(sistem, {"MCO", "Monako", 35});
+
+        tambahNegara(sistem, {"AUS", "Australia", 86});
+        tambahNegara(sistem, {"ZAF", "Afrika Selatan", 72});
+
+        tambahOrganisasi(sistem, {"ASEAN", "Perhimpunan Bangsa-Bangsa Asia Tenggara"});
+        tambahAnggota(sistem, "ASEAN", "IDN", 1967);
+        tambahAnggota(sistem, "ASEAN", "MYS", 1967);
+        tambahAnggota(sistem, "ASEAN", "PHL", 1967);
+        tambahAnggota(sistem, "ASEAN", "SGP", 1967);
+        tambahAnggota(sistem, "ASEAN", "THA", 1967);
+
+        tambahOrganisasi(sistem, {"UE", "Uni Eropa"});
+        tambahAnggota(sistem, "UE", "FRA", 1957);
+        tambahAnggota(sistem, "UE", "DEU", 1957);
+
+        tambahOrganisasi(sistem, {"PBB", "Perserikatan Bangsa-Bangsa"});
+        tambahAnggota(sistem, "PBB", "IDN", 1950);
+        tambahAnggota(sistem, "PBB", "MYS", 1957);
+        tambahAnggota(sistem, "PBB", "JPN", 1956);
+        tambahAnggota(sistem, "PBB", "CAN", 1945);
+        tambahAnggota(sistem, "PBB", "AUS", 1945);
+        tambahAnggota(sistem, "PBB", "FRA", 1945);
+        tambahAnggota(sistem, "PBB", "DEU", 1973);
+        blacklistNegara(sistem, "PBB", "PRK", "Contoh blacklist untuk simulasi");
+
+        tambahOrganisasi(sistem, {"OPEC", "Organisasi Negara-Negara Pengekspor Minyak"});
+        tambahAnggota(sistem, "OPEC", "IRN", 1960);
+        tambahAnggota(sistem, "OPEC", "IRQ", 1960);
+        tambahAnggota(sistem, "OPEC", "KWT", 1960);
+        tambahAnggota(sistem, "OPEC", "SAU", 1960);
+        tambahAnggota(sistem, "OPEC", "VEN", 1960);
+
+        tambahOrganisasi(sistem, {"UA", "Uni Afrika"});
+        tambahAnggota(sistem, "UA", "ZAF", 2002);
+    }
+
+    bool jalankanSubmenu(SistemKeanggotaan &sistem, int kategori, istream &in) {
+        bool berjalan = true;
+        while (berjalan) {
+            int batasPilihan = tampilkanSubmenu(kategori);
+            string baris;
+            cout << "Pilihan (Blank Enter untuk kembali): ";
+            if (!getline(in, baris)) {
+                return false;
+            }
+            if (baris == "") {
+                return true;
+            }
+            if (baris.length() != 1) {
+                cout << "Pilihan tidak tersedia.\n";
+                continue;
+            }
+            int pilihan = baris[0] - '0';
+            if (pilihan < 1 || pilihan > batasPilihan) {
+                cout << "Pilihan tidak tersedia.\n";
+                continue;
+            }
+
+            switch (kategori) {
+                case 1:
+                    berjalan = menuOrganisasi(sistem, pilihan, in);
+                    break;
+                case 2:
+                    berjalan = menuNegara(sistem, pilihan, in);
+                    break;
+                case 3:
+                    berjalan = menuRelasi(sistem, pilihan, in);
+                    break;
+            }
+        }
+        return false;
+    }
+
+    bool prosesPilihan(SistemKeanggotaan &sistem, int pilihan, istream &in) {
+        switch (pilihan) {
+            case 0:
+                return false;
+            case 1:
+            case 2:
+            case 3:
+                return jalankanSubmenu(sistem, pilihan, in);
+            case 4:
+                tampilkanSemua(sistem);
+                return true;
+            case 5:
+                tampilkanNegaraTeraktif(sistem);
+                return true;
+            default:
+                cout << "Pilihan tidak tersedia.\n";
+                return true;
+        }
+    }
 
 }
 
@@ -380,11 +455,26 @@ int main(int argc, char *argv[]) {
     while (berjalan) {
         tampilkanMenu();
         int pilihan = -1;
-        if (!bacaAngka(cin, "Pilihan", pilihan)) {
-            break;
+        cout << "Pilihan: ";
+        string sisa;
+        if (cin >> pilihan) {
+            getline(cin, sisa);
+        } else {
+            if (cin.eof()) {
+                break;
+            }
+            cin.clear();
+            getline(cin, sisa);
+            cout << "Masukkan bilangan bulat.\n";
+            continue;
+        }
+        if (!isianKosong(sisa)) {
+            cout << "Masukkan bilangan bulat.\n";
+            continue;
         }
         berjalan = prosesPilihan(sistem, pilihan, cin);
     }
 
+    bersihkanSistem(sistem);
     cout << "Program selesai.\n";
 }
