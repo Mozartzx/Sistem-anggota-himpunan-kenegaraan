@@ -1,6 +1,8 @@
 # Sistem Anggota Himpunan Kenegaraan
 
-Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ memakai dua list utama. `ListOrganisasi` menyimpan organisasi dan `ListNegara` menyimpan negara. Setiap organisasi memiliki `ListRelasi` dengan pointer menuju negara yang sama, sehingga tiap negara cukup disimpan sekali.
+Program konsol C++ untuk mengelola keanggotaan negara di organisasi antarnegara. Indonesia, misalnya, bisa tercatat di ASEAN dan PBB dengan tahun bergabung yang berbeda. Kedua relasi menunjuk ke satu data Indonesia di `ListNegara`.
+
+Proyek ini dibuat untuk Tugas Besar Struktur Data S1 Rekayasa Perangkat Lunak.
 
 | Keterangan | Data                 |
 | ---------- | -------------------- |
@@ -8,7 +10,7 @@ Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ mema
 | Ketua      | Fanan Agfian Mozart  |
 | Anggota    | Raihan Yassar Tsaqib |
 
-[Laporan tugas besar](LAPORAN.md) berisi tujuan, studi kasus, diagram ADT, rujukan kode, hasil pengujian, analisis, serta kesimpulan.
+[Buka laporan tugas besar](LAPORAN.md) untuk melihat diagram ADT, penjelasan pointer, dan hasil pengujian.
 
 ## Struktur kode
 
@@ -18,15 +20,16 @@ Tugas besar Struktur Data S1 Rekayasa Perangkat Lunak. Program terminal C++ mema
 | [main.cpp](main.cpp) | Program utama, menu, masukan pengguna, dan data demo |
 | [negara.cpp](negara.cpp) | Operasi daftar negara, poin kontribusi, dan peringkat |
 | [organisasi.cpp](organisasi.cpp) | Operasi daftar organisasi |
-| [keanggotaan.cpp](keanggotaan.cpp) | Relasi organisasi dengan negara, anggota aktif, dan blacklist |
+| [keanggotaan.cpp](keanggotaan.cpp) | Operasi relasi, blacklist, tampilan struktur, dan pembersihan node |
+| [tests/uji_mll.cpp](tests/uji_mll.cpp) | Pengujian operasi MLL |
 
 ## Menjalankan lewat Code::Blocks
 
 1. Buka [SistemAnggotaHimpunanKenegaraan.cbp](SistemAnggotaHimpunanKenegaraan.cbp) lewat **File → Open**.
-2. Pilih target **Debug**, lalu tekan **F9** (**Build and Run**).
-3. Ketik **4** untuk melihat seluruh struktur demo, **5** untuk peringkat negara ter-aktif, dan **0** untuk keluar.
+2. Pilih **Debug**, lalu tekan **F9** untuk build dan menjalankan program dengan data demo.
+3. Dari menu utama, pilih **4** untuk melihat organisasi, anggota, blacklist, dan seluruh negara.
 
-Target **Release** memulai program dengan daftar kosong. File proyek memakai **GNU GCC Compiler** (MinGW) dan C++17.
+Pilih target **Release** untuk mulai dari list kosong. Proyek memakai GNU GCC Compiler (MinGW) dan C++17.
 
 ## Menjalankan lewat CMake di Windows
 
@@ -39,11 +42,11 @@ cmake --build build
 .\build\kenegaraan.exe --demo
 ```
 
-Pilih **4** untuk melihat seluruh struktur atau **5** untuk melihat peringkat. Pilih **3 → 3** untuk mencari anggota, lalu masukkan `PBB` lalu `IDN` untuk mencari keanggotaan Indonesia. Untuk Uni Afrika, masukkan `UA` lalu `ZAF`. Semua kode peka huruf besar/kecil.
+Jalankan `.\build\kenegaraan.exe` tanpa `--demo` untuk mulai dari list kosong.
 
-Jalankan `.\build\kenegaraan.exe` tanpa argumen untuk mulai kosong. Nilai poin dan contoh blacklist pada demo merupakan simulasi.
+## Menu
 
-| Menu | Operasi |
+| Pilihan | Aksi |
 | --- | --- |
 | 1 | Kelola organisasi |
 | 2 | Kelola negara dan poin kontribusi |
@@ -52,7 +55,11 @@ Jalankan `.\build\kenegaraan.exe` tanpa argumen untuk mulai kosong. Nilai poin d
 | 5 | Lihat peringkat negara |
 | 0 | Keluar |
 
-Tekan **Enter** tanpa mengisi pilihan di submenu untuk kembali ke menu utama.
+Untuk mencari Indonesia di PBB, pilih **3 → 3**, lalu masukkan `PBB` dan `IDN`. Program menampilkan status aktif dan tahun bergabung 1950. Kode peka huruf besar dan kecil.
+
+Saat muncul **Blank Enter untuk kembali**, tekan **Enter** dengan kolom pilihan kosong. Gunakan **0** di menu utama untuk keluar.
+
+Data demo berisi **5 organisasi, 19 negara, 20 relasi aktif, dan 1 relasi blacklist**. Poin kontribusi dan blacklist di demo merupakan simulasi. Perubahan data selama program berjalan hanya tersimpan di memori.
 
 ## Menjalankan pengujian
 
