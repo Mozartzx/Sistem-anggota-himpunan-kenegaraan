@@ -58,7 +58,6 @@ flowchart LR
 | Daftar organisasi | [organisasi.cpp](organisasi.cpp) |
 | Keanggotaan, blacklist, dan pembersihan node | [keanggotaan.cpp](keanggotaan.cpp) |
 | Menu dan data demo | [main.cpp](main.cpp) |
-| Pengujian | [uji_mll.cpp](tests/uji_mll.cpp) |
 
 Program menyimpan kedua list dalam `struct SistemKeanggotaan`. Fungsi seperti `tambahAnggota(sistem, "PBB", "IDN", 1950)` menerima sistem lewat referensi agar perubahan masuk ke list yang sedang dipakai. Setelah loop menu selesai, `main()` memanggil `bersihkanSistem()` untuk membebaskan node.
 
@@ -88,7 +87,7 @@ Mode demo memuat **5 parent** (ASEAN, Uni Eropa, PBB, OPEC, dan Uni Afrika), **1
 | Hapus negara dari list utama | Relasi aktif dan blacklist yang menunjuk ke negara itu ikut dibersihkan. |
 | Buka peringkat demo lewat menu **5** | Jepang (95), Jerman (94), lalu Prancis (92) tampil di tiga posisi teratas. |
 
-Target CTest `operasi_mll` lulus. Contoh pencarian, tampilan seluruh struktur, dan peringkat juga dijalankan melalui program Debug.
+Kami menguji pencarian anggota, tampilan seluruh struktur, dan peringkat negara dengan data demo pada mode Debug.
 
 ## Analisis
 
